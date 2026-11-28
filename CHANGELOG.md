@@ -4,6 +4,13 @@ All notable changes to the Nirvani plugin for Claude are recorded here. The form
 
 Each release section is headed `## [x.y.z] - YYYY-MM-DD`. The newest release comes first and must match the `version` in `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`; CI enforces it.
 
+## [1.1.0] - 2026-11-28
+
+### Added
+
+- Twenty-five more tools, 43 in all: team members, deal detail, notes, tasks and their edits, tag removal, appointment changes and history, duplicate checks, workspace tags, custom fields and custom values, workflows, forms and submissions, products, invoices, and payments.
+- The `nirvani-workspace` skill covers the new areas: check for a duplicate before creating a contact, reuse existing tag names, look up team members before assigning, and confirm a workflow before enrolling a contact.
+
 ## [1.0.0] - 2026-11-21
 
 First public release.
@@ -16,4 +23,5 @@ First public release.
 - Marketplace manifest, so Claude Code installs the plugin straight from this repository.
 - Listing icon, privacy policy link, security policy, support routes and release automation.
 
+[1.1.0]: https://github.com/Nirvani-Company/nirvani-claude-plugin/releases/tag/nirvani--v1.1.0
 [1.0.0]: https://github.com/Nirvani-Company/nirvani-claude-plugin/releases/tag/nirvani--v1.0.0
