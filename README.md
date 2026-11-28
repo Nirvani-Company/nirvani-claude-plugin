@@ -63,20 +63,37 @@ Before any change, Claude states exactly what will change and asks you to confir
 
 ## Tools
 
-The connector exposes eighteen tools. Read tools never change data. Write tools change customer records or send real messages.
+The connector exposes 43 tools: 27 read tools that never change data, and 16 write tools that change customer records or send real messages.
 
 ### Read
 
 | Tool | What it does |
 | --- | --- |
-| `nirvani_whoami` | Show which workspace and user this connection acts as, its timezone, and what it is allowed to do. |
-| `nirvani_contacts_search` | Find contacts by name, email, phone or company. |
-| `nirvani_contact_get` | Read one contact's full profile. |
-| `nirvani_pipelines_list` | List sales pipelines and their stages. |
-| `nirvani_opportunities_search` | Find deals by name, pipeline, stage, status or contact. |
-| `nirvani_calendars_list` | List booking calendars. |
+| `nirvani_whoami` | Show which Nirvani workspace and user this connection acts as, and what it is allowed to do. |
+| `nirvani_contacts_search` | Find contacts by name, email, phone, or company. |
+| `nirvani_contact_get` | Read one contact's full profile by contact id. |
+| `nirvani_contact_find_duplicate` | Check whether a contact with this email or phone already exists, before creating one. |
+| `nirvani_contact_appointments_list` | List every appointment one contact has had or has booked, newest first. |
+| `nirvani_appointment_get` | Read one appointment by id: its time, status, calendar, owner, and notes. |
+| `nirvani_contact_notes_list` | Read the notes on one contact's timeline, newest first. |
+| `nirvani_contact_tasks_list` | List the follow-up tasks on one contact, open tasks first. |
+| `nirvani_users_list` | List the workspace's team members with their user ids, names, emails, and roles. |
+| `nirvani_pipelines_list` | List sales pipelines and their stages with ids. |
+| `nirvani_opportunities_search` | Find deals by name, pipeline, stage, status, or contact. |
+| `nirvani_opportunity_get` | Read one deal by opportunity id: its stage, status, value, owner, and contact. |
+| `nirvani_calendars_list` | List booking calendars in the workspace with ids. |
 | `nirvani_calendar_events_list` | List appointments in a date range, optionally for one calendar or user. |
 | `nirvani_calendar_free_slots` | List open booking slots for a calendar between two dates. |
+| `nirvani_tags_list` | List every tag used in the workspace, so contacts are tagged with the names automations already key on. |
+| `nirvani_custom_fields_list` | List the workspace's own contact and deal fields with their ids, types, and allowed options. |
+| `nirvani_workflows_list` | List the workspace's automation workflows with their ids and whether they are published. |
+| `nirvani_invoices_list` | Find invoices by status or contact, with amounts due and paid. |
+| `nirvani_invoice_get` | Read one invoice by id: its line items, totals, status, and contact. |
+| `nirvani_custom_values_list` | List the workspace's custom values, the shared merge fields such as the office phone or booking link that messages and templates fill in. |
+| `nirvani_forms_list` | List the workspace's lead and intake forms with their ids. |
+| `nirvani_form_submissions_list` | Read what people submitted on the workspace's forms, newest first, with each submitter's contact id and answers. |
+| `nirvani_products_list` | List the products and services the workspace sells, with their ids. |
+| `nirvani_payments_list` | List payments the workspace has received, newest first, with amount, status, payer, and what each was for. |
 | `nirvani_conversations_search` | Find message threads, optionally for one contact or by text. |
 | `nirvani_conversation_messages` | Read the recent messages in one conversation. |
 
@@ -84,14 +101,24 @@ The connector exposes eighteen tools. Read tools never change data. Write tools 
 
 | Tool | What it does |
 | --- | --- |
-| `nirvani_contact_create` | Create a contact. |
-| `nirvani_contact_update` | Change fields on a contact. Overwrites the fields passed. |
-| `nirvani_contact_add_tags` | Add tags to a contact. |
-| `nirvani_contact_add_note` | Add a note to a contact's timeline. |
+| `nirvani_contact_create` | Create a new contact. |
+| `nirvani_contact_update` | Change fields on an existing contact. Overwrites the fields you pass. |
+| `nirvani_contact_add_tags` | Add one or more tags to a contact. |
+| `nirvani_contact_remove_tags` | Remove one or more tags from a contact. Other tags stay as they are. |
+| `nirvani_contact_task_create` | Create a follow-up task on a contact with a due date, optionally assigned to a team member. |
+| `nirvani_contact_task_complete` | Mark a contact's task as done, or reopen it. |
+| `nirvani_contact_task_update` | Change a contact's task: its title, details, due date, or the team member who owns it. |
+| `nirvani_contact_workflow_add` | Enroll a contact in an automation workflow. The workflow then runs its steps, which can message the contact. |
+| `nirvani_contact_workflow_remove` | Take a contact out of an automation workflow so its remaining steps do not run for them. |
+| `nirvani_contact_add_note` | Add a plain text note to a contact's timeline. |
+| `nirvani_contact_note_update` | Replace the text of an existing note on a contact's timeline. |
 | `nirvani_opportunity_create` | Create a deal for a contact in a pipeline stage. |
-| `nirvani_opportunity_update` | Move a deal to another stage, or change its status, value, name or owner. Overwrites the fields passed. |
+| `nirvani_opportunity_update` | Move a deal to another stage, change its status, value, name, or owner. |
 | `nirvani_appointment_book` | Book an appointment for a contact on a calendar. |
-| `nirvani_message_send` | Send an SMS or email to one contact from the workspace. |
+| `nirvani_appointment_update` | Reschedule an appointment, or change its status to confirmed, cancelled, showed, or no-show. |
+| `nirvani_message_send` | Send an SMS or email to a contact from the workspace. The message is delivered to the contact and cannot be recalled. |
+
+No tool moves money or deletes records. Forms, products, payments and custom values need the workspace to allow them on its connection; until it does, those tools say so and every other tool keeps working.
 
 Every tool carries MCP annotations (`readOnlyHint`, `destructiveHint`), so Claude can require your approval before a write runs.
 

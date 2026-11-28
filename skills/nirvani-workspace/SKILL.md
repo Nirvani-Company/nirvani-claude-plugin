@@ -1,11 +1,11 @@
 ---
 name: nirvani-workspace
-description: Use when the user asks about their Nirvani workspace or customers: contacts, leads, deals, pipelines, appointments, calendars, conversations, texts, or emails. Covers lookups, updates, booking, and messaging through the Nirvani connector tools (nirvani_*).
+description: Use when the user asks about their Nirvani workspace or customers: contacts, leads, deals, pipelines, appointments, calendars, conversations, texts, emails, notes, tasks, tags, workflows, forms, products, invoices, or payments. Covers lookups, updates, booking, follow-ups, and messaging through the Nirvani connector tools (nirvani_*).
 ---
 
 # Working in a Nirvani workspace
 
-The Nirvani connector exposes eighteen tools prefixed `nirvani_`. Read tools never change data. Write tools create or change customer records and send real messages, so treat them carefully.
+The Nirvani connector exposes 43 tools prefixed `nirvani_`. Read tools never change data. Write tools create or change customer records and send real messages, so treat them carefully.
 
 ## Start every task from an id
 
@@ -13,6 +13,12 @@ The Nirvani connector exposes eighteen tools prefixed `nirvani_`. Read tools nev
 - Deals: call `nirvani_pipelines_list` once to learn pipeline and stage ids, then `nirvani_opportunities_search`. Stage names in the user's words map to stage ids from the pipeline list.
 - Appointments: call `nirvani_calendars_list` for calendar ids, then `nirvani_calendar_free_slots` before booking with `nirvani_appointment_book`.
 - Conversations: `nirvani_conversations_search` by contact id, then `nirvani_conversation_messages` for the thread.
+- Before creating a contact: call `nirvani_contact_find_duplicate` with the email or phone. If one exists, update it with `nirvani_contact_update` instead.
+- A contact's history: `nirvani_contact_notes_list`, `nirvani_contact_tasks_list`, and `nirvani_contact_appointments_list`. Edit a note with `nirvani_contact_note_update`, a task with `nirvani_contact_task_update`, and finish a task with `nirvani_contact_task_complete`.
+- People to assign: `nirvani_users_list` returns the user ids that task and deal owner fields take.
+- Tags, fields, automations: `nirvani_tags_list` before tagging, so you reuse the names automations key on; `nirvani_custom_fields_list` for custom field ids; `nirvani_workflows_list` before `nirvani_contact_workflow_add`, which starts a workflow that can message the contact.
+- Leads and money: `nirvani_forms_list` and `nirvani_form_submissions_list` for what people submitted; `nirvani_products_list` for what the business sells; `nirvani_invoices_list`, `nirvani_invoice_get`, and `nirvani_payments_list` for what was billed and paid.
+- Merge fields such as the office phone or booking link: `nirvani_custom_values_list`.
 - Unsure which workspace is connected: call `nirvani_whoami`.
 
 ## Before any write
@@ -32,6 +38,7 @@ Tool results carry a one line summary followed by JSON. Summarize for the user i
 
 - "connection is read-only": the user connected without write access. Ask them to reconnect Nirvani in Claude and allow write access.
 - "workspace connection needs attention": the workspace's platform connection must be reconnected by the Nirvani admin. Tell the user; nothing on their side fixes it.
+- "has not granted access to ... yet": the workspace has not allowed that area (for example forms or payments) on its connection. Tell the user their Nirvani admin can allow it; every other tool still works.
 - "no longer enabled" or "access was removed": the workspace or the user's membership was revoked by the Nirvani admin.
 - Validation messages name the field to fix. Adjust and retry once.
 
