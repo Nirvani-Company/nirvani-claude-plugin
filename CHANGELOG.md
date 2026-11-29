@@ -4,6 +4,13 @@ All notable changes to the Nirvani plugin for Claude are recorded here. The form
 
 Each release section is headed `## [x.y.z] - YYYY-MM-DD`. The newest release comes first and must match the `version` in `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`; CI enforces it.
 
+## [1.2.0] - 2026-11-29
+
+### Added
+
+- Four invoice tools, 47 in all: create a draft invoice, send it by email or text, record a payment received outside the pay link, and void an invoice.
+- The `nirvani-workspace` skill confirms line items, total, and due date before an invoice is sent, and takes only a card's last four digits.
+
 ## [1.1.0] - 2026-11-28
 
 ### Added
@@ -23,5 +30,6 @@ First public release.
 - Marketplace manifest, so Claude Code installs the plugin straight from this repository.
 - Listing icon, privacy policy link, security policy, support routes and release automation.
 
+[1.2.0]: https://github.com/Nirvani-Company/nirvani-claude-plugin/releases/tag/nirvani--v1.2.0
 [1.1.0]: https://github.com/Nirvani-Company/nirvani-claude-plugin/releases/tag/nirvani--v1.1.0
 [1.0.0]: https://github.com/Nirvani-Company/nirvani-claude-plugin/releases/tag/nirvani--v1.0.0

@@ -63,7 +63,7 @@ Before any change, Claude states exactly what will change and asks you to confir
 
 ## Tools
 
-The connector exposes 43 tools: 27 read tools that never change data, and 16 write tools that change customer records or send real messages.
+The connector exposes 47 tools: 27 read tools that never change data, and 20 write tools that change customer records, send real messages, or bill customers.
 
 ### Read
 
@@ -114,11 +114,15 @@ The connector exposes 43 tools: 27 read tools that never change data, and 16 wri
 | `nirvani_contact_note_update` | Replace the text of an existing note on a contact's timeline. |
 | `nirvani_opportunity_create` | Create a deal for a contact in a pipeline stage. |
 | `nirvani_opportunity_update` | Move a deal to another stage, change its status, value, name, or owner. |
+| `nirvani_invoice_create` | Create a draft invoice for a contact with line items, a due date, and an optional discount. Nothing is sent and nobody is charged. |
+| `nirvani_invoice_send` | Send an invoice to its contact by email, text, or both, with a link to pay it. The customer receives it and it cannot be recalled. |
+| `nirvani_invoice_record_payment` | Mark an invoice paid, in full or in part, for money received outside the invoice link: cash, check, card in person, or bank transfer. Nobody is charged. |
+| `nirvani_invoice_void` | Void an invoice so it can no longer be paid. It stays on record as void. |
 | `nirvani_appointment_book` | Book an appointment for a contact on a calendar. |
 | `nirvani_appointment_update` | Reschedule an appointment, or change its status to confirmed, cancelled, showed, or no-show. |
 | `nirvani_message_send` | Send an SMS or email to a contact from the workspace. The message is delivered to the contact and cannot be recalled. |
 
-No tool moves money or deletes records. Forms, products, payments and custom values need the workspace to allow them on its connection; until it does, those tools say so and every other tool keeps working.
+No tool charges a card or deletes records. Invoices are created as drafts and reach the customer only through `nirvani_invoice_send`. Forms, products, payments, custom values and invoice changes need the workspace to allow them on its connection; until it does, those tools say so and every other tool keeps working.
 
 Every tool carries MCP annotations (`readOnlyHint`, `destructiveHint`), so Claude can require your approval before a write runs.
 
