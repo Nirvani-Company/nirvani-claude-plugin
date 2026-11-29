@@ -5,7 +5,7 @@ description: Use when the user asks about their Nirvani workspace or customers: 
 
 # Working in a Nirvani workspace
 
-The Nirvani connector exposes 43 tools prefixed `nirvani_`. Read tools never change data. Write tools create or change customer records and send real messages, so treat them carefully.
+The Nirvani connector exposes 47 tools prefixed `nirvani_`. Read tools never change data. Write tools create or change customer records and send real messages, so treat them carefully.
 
 ## Start every task from an id
 
@@ -19,6 +19,7 @@ The Nirvani connector exposes 43 tools prefixed `nirvani_`. Read tools never cha
 - Tags, fields, automations: `nirvani_tags_list` before tagging, so you reuse the names automations key on; `nirvani_custom_fields_list` for custom field ids; `nirvani_workflows_list` before `nirvani_contact_workflow_add`, which starts a workflow that can message the contact.
 - Leads and money: `nirvani_forms_list` and `nirvani_form_submissions_list` for what people submitted; `nirvani_products_list` for what the business sells; `nirvani_invoices_list`, `nirvani_invoice_get`, and `nirvani_payments_list` for what was billed and paid.
 - Merge fields such as the office phone or booking link: `nirvani_custom_values_list`.
+- Billing: `nirvani_invoice_create` makes a draft from the contact's record; read back the line items, total, and due date before `nirvani_invoice_send`, which reaches the customer and cannot be recalled. `nirvani_invoice_record_payment` is only for money already received (cash, check, card in person, bank transfer); take only a card's last four digits. `nirvani_invoice_void` voids an invoice that should not be paid.
 - Unsure which workspace is connected: call `nirvani_whoami`.
 
 ## Before any write
