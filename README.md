@@ -117,7 +117,7 @@ The connector exposes 47 tools: 27 read tools that never change data, and 20 wri
 | `nirvani_invoice_create` | Create a draft invoice for a contact with line items, a due date, and an optional discount. Nothing is sent and nobody is charged. |
 | `nirvani_invoice_send` | Send an invoice to its contact by email, text, or both, with a link to pay it. The customer receives it and it cannot be recalled. |
 | `nirvani_invoice_record_payment` | Mark an invoice paid, in full or in part, for money received outside the invoice link: cash, check, card in person, or bank transfer. Nobody is charged. |
-| `nirvani_invoice_void` | Void an invoice so it can no longer be paid. It stays on record as void. |
+| `nirvani_invoice_void` | Void a sent invoice so it can no longer be paid; it stays on record as void. A draft that was never sent is discarded instead, since drafts cannot be voided. |
 | `nirvani_appointment_book` | Book an appointment for a contact on a calendar. |
 | `nirvani_appointment_update` | Reschedule an appointment, or change its status to confirmed, cancelled, showed, or no-show. |
 | `nirvani_message_send` | Send an SMS or email to a contact from the workspace. The message is delivered to the contact and cannot be recalled. |
