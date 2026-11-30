@@ -55,7 +55,8 @@ The shared rules are in the nirvani-workspace skill. This skill adds what is spe
 - **Book only an offered slot.** Do not book over the free slot check unless the user asks for that in so many words.
 - **Notifications.** Booking and rescheduling send the calendar's notifications by default. Mention it in the confirmation.
 - **Dates.** A plain date means that whole day in the workspace timezone. Times need an offset.
-- **Attendance drives automations.** Marking an appointment no-show can lead to a rebooking message, and marking it showed can lead to a review request, when a workspace admin has switched those on (see nirvani-automations). Say so before changing a status.
+- **Attendance drives automations.** Marking an appointment no-show can lead to a rebooking message, and marking it showed can lead to a review request, when a workspace admin has switched those on. Read `nirvani_no_show_recovery_status` and `nirvani_review_request_status` first and put the consequence in the plan before the yes (see nirvani-automations).
+- **The appointment list reads up to 20 calendars** when no calendar is named, and says how many it did not search. Repeat that, or pass a calendarId.
 - **The no-show rate** is no-shows out of appointments marked showed or no-show. Never marked appointments are counted apart. See nirvani-reports.
 - **After an error or an unclear answer on a booking,** check `nirvani_contact_appointments_list` before trying again, so the contact is not booked twice.
 - **Appointment notes** are internal. A note delete is permanent.

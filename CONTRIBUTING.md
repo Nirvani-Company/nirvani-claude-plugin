@@ -13,7 +13,7 @@ This repository is the published Nirvani plugin for Claude. Nirvani Company main
 | `commands/*.md` | Slash commands, one workflow each: which tools to call, in what order, what to show, and where to stop for confirmation. The file name is the command name. |
 | `skills/nirvani-workspace/SKILL.md` | The core skill: the rules that apply to every Nirvani task. |
 | `skills/nirvani-*/SKILL.md` | Topic skills Claude loads by area: sales, inbox, scheduling, billing, marketing, reports and automations. They cross-reference each other by name instead of repeating text. |
-| `agents/*.md` | Read-only agents for heavier analysis. They name read tools only and carry no `tools` field; the read-only rule is stated in each body. |
+| `agents/*.md` | Agents that only read, for heavier analysis. They name read tools only and carry no `tools` field; the read-only rule opens each body. It is an instruction backed by the repository check, not a technical lock. |
 | `scripts/` | Dependency-free checks that CI runs. |
 | `.github/repository.json` | Repository description, homepage, topics and security settings, applied by the Repository settings workflow. |
 
@@ -24,7 +24,7 @@ This repository is the published Nirvani plugin for Claude. Nirvani Company main
 3. Open a pull request using the template. CODEOWNERS review is required.
 4. Every check in the CI workflow passes. A pull request is not ready while a check is red.
 5. No em dashes in any file. Never name an upstream platform provider in any file; the white-label check enforces it. No secrets, tokens, or customer data anywhere.
-6. Commands, skills and agents are plain markdown. Every `nirvani_` tool they name is in the README's tool tables. A command that names a write tool says where it stops to confirm, and an agent names read tools only. The repository checks enforce all three.
+6. Commands, skills and agents are plain markdown. Every `nirvani_` tool they name is in the README's tool tables. In a command, each write tool is confirmed, and called destructive or admin only where it is, in the same paragraph or list item that names it. A command described as reads only names no write tool, and an agent names read tools only. The repository checks enforce all of this.
 
 ## Versioning
 

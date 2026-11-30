@@ -26,13 +26,13 @@ Propose two or three slots that fit the request, in the workspace timezone, with
 When the user picks a slot:
 
 1. Read back contact, calendar, date, start time and timezone, and the title if there is one. Say that booking sends the calendar's own notifications to the contact unless the user asks for none. Ask the user to confirm.
-2. Call `nirvani_appointment_book` once with calendarId, contactId, startTime in ISO 8601 with the workspace offset, and title. Pass toNotify false only when the user asked for no notifications.
+2. Only after the user has confirmed, call `nirvani_appointment_book` once with calendarId, contactId, startTime in ISO 8601 with the workspace offset, and title. Pass toNotify false only when the user asked for no notifications.
 3. Report the appointment id and the booked time.
 
 ## Rules
 
 - Book only a slot that `nirvani_calendar_free_slots` returned. Do not book over the free slot check unless the user asks for that in so many words and confirms it.
 - Booking is a write. After an error or an unclear answer, check `nirvani_contact_appointments_list` before trying again, so the contact is not booked twice.
-- Moving or cancelling an existing appointment uses `nirvani_appointment_update`, which is destructive: show the change and confirm it first. Deleting an appointment is destructive and for a workspace admin only; offer cancelling instead, which keeps the history.
+- Moving or cancelling an existing appointment uses `nirvani_appointment_update`, which is destructive: show the change and ask the user to confirm it first. Deleting an appointment is permanent and for a workspace admin only; offer cancelling instead, which keeps the history.
 - Never invent a slot or a contact.
 - When a tool answers that the workspace has not granted access to an area yet, say so plainly and carry on with the rest.

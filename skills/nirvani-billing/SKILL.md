@@ -33,16 +33,17 @@ Every send, the payment record, the void, and starting or cancelling a recurring
 ## The draft, review, send flow
 
 1. Build the line items from what the user gave, the deal's value, or a product's price. Each line has a name, a unit price and a quantity (default 1). Never make up an amount.
-2. Show the plan and ask the user to confirm it, then call `nirvani_invoice_create` or `nirvani_estimate_create`. Both make a draft. Pass a discount as a percentage or a fixed amount, never both. Dates are YYYY-MM-DD.
-3. Read the draft back with `nirvani_invoice_get`: lines, total, amount due and due date. Label it DRAFT.
-4. Send only on a clear yes to sending, after the user has seen the totals: `nirvani_invoice_send` or `nirvani_estimate_send` with the channel (email by default; text, or both). The customer receives it and it cannot be recalled.
+2. Show the plan and ask the user to confirm it, then call `nirvani_invoice_create` or `nirvani_estimate_create`. Both make a draft. Pass the currency as a three-letter code rather than relying on the default. Pass a discount as a percentage or a fixed amount, never both. Dates are YYYY-MM-DD.
+3. Read the draft back: an invoice with `nirvani_invoice_get` (lines, total, amount due and due date). There is no tool that reads one estimate, so read an estimate back from `nirvani_estimates_list` filtered by the contact. Label it DRAFT.
+4. Send only on a clear yes to sending, after the user has seen the totals: `nirvani_invoice_send` or `nirvani_estimate_send` with the channel `email` (the default), `sms` or `sms_and_email`. The customer receives it and it cannot be recalled.
 5. A send is a single attempt. If the answer says Nirvani did not confirm it, check `nirvani_invoice_get` before trying again.
 
 ## Gotchas
 
+- **The contact needs a name, an email and a phone.** Estimates, text to pay and recurring invoices refuse a contact whose record is missing any of the three, and the answer names what is missing. Add it with a confirmed `nirvani_contact_update`, then retry.
 - **Text to pay.** `nirvani_invoice_text2pay` creates and sends in one step. Use it only when the user asks for exactly that, and confirm every line, the total and the recipient before calling it.
 - **Editing.** `nirvani_invoice_update` works on a draft only, and the items you pass replace the whole list of lines.
-- **Recording a payment** is for money already received outside the pay link: cash, card in person, paper check, bank transfer or other. Confirm the invoice, the amount and the method. For a card take the last four digits only, never the full number. Nobody is charged.
+- **Recording a payment** is for money already received outside the pay link. The method is `cash`, `card` (a card taken in person), `cheque` (a paper check), `bank_transfer` or `other`. Confirm the invoice, the amount and the method. For a card take the last four digits only, never the full number. Nobody is charged.
 - **Voiding.** `nirvani_invoice_void` voids a sent invoice, which stays on record, and discards a draft that was never sent.
 - **Estimate to invoice.** `nirvani_estimate_to_invoice` makes a draft invoice with the same lines and marks the estimate invoiced. The invoice still has to be sent.
 - **Recurring invoices.** `nirvani_invoice_schedule_create` saves a draft that sends nothing. `nirvani_invoice_schedule_start` begins billing the customer on every cycle from the start date, so confirm the amount, the cycle and the start date first. `nirvani_invoice_schedule_cancel` stops further invoices; ones already sent stay as they are.
@@ -50,7 +51,7 @@ Every send, the payment record, the void, and starting or cancelling a recurring
 - **Do not disturb.** Before sending by text or email, read the contact's settings with `nirvani_contact_get` and do not send on a channel that is off.
 - **Documents.** Both document send tools email a document for review and signature and cannot be recalled. Confirm the document and the recipients.
 - **Products.** A new product has no price until `nirvani_price_create` adds one. A coupon takes a percentage or a fixed amount off, never both.
-- **Automations.** The invoice chaser and won deal invoicing can send invoices without a person in the loop once a workspace admin switches them on. See nirvani-automations.
+- **Automations.** The invoice chaser and won deal invoicing can send invoices without a person in the loop once a workspace admin switches them on. The chaser covers invoices that are already overdue when it is switched on. See nirvani-automations.
 - **Areas.** Payments and invoices need the workspace to allow them on its connection. When a tool says the area is not granted, say so and carry on.
 
 ## Worked examples
@@ -64,7 +65,7 @@ Every send, the payment record, the void, and starting or cancelling a recurring
 **"Mark invoice 1042 paid, they gave us a check."**
 1. `nirvani_invoices_list` to find the invoice; `nirvani_invoice_get` for the amount due.
 2. Confirm: "Record a payment by paper check for the full amount due on invoice 1042? Nobody is charged." Ask for the check number if they have it.
-3. `nirvani_invoice_record_payment` with invoiceId, method "cheque" and checkNumber. If the answer is unconfirmed, read the invoice again before retrying.
+3. `nirvani_invoice_record_payment` with invoiceId, method `cheque` and checkNumber. If the answer is unconfirmed, read the invoice again before retrying.
 
 **"Bill Harbor Physio 400 every month starting on the 1st."**
 1. Find the contact. Show the plan: one line of 400, monthly, first invoice on the 1st, no end date.

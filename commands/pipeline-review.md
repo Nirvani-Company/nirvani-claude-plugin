@@ -27,7 +27,7 @@ Review the sales pipeline and propose what to do about deals that are not moving
 
 ## Creating follow-up tasks
 
-Only when the user asks. For each task, show the plan first: contact, title, details, due date and owner. Ask the user to confirm that task, then call `nirvani_contact_task_create` once with contactId, title, body, dueDate and assignedTo. Report the task id.
+Only when the user asks. For each task, show the plan first: contact, title, details, due date and owner (the deal's owner, or unassigned when the deal has none). Ask the user to confirm that task, then call `nirvani_contact_task_create` once with contactId, title, body, dueDate, and assignedTo when there is an owner. Report the task id.
 
 - Creating a task is a single attempt. If Nirvani answers that it did not confirm the task, check `nirvani_contact_tasks_list` before trying again, so the task is not made twice.
 - Several tasks need a yes for each one, or one clear yes to a list the user has read in full. Never create tasks the user has not seen.
@@ -36,7 +36,7 @@ Only when the user asks. For each task, show the plan first: contact, title, det
 ## Rules
 
 - State the report's limits with its numbers: a deal counts as won or lost on the day its status changed; values are summed per currency; when the report says a number is "at least", repeat that and note that the win rate is left out.
-- This command never moves a stage, changes a value or deletes a deal. If the user asks for that, show the change and confirm it before calling `nirvani_opportunity_update`, which overwrites the fields passed. Deleting a deal is destructive and for a workspace admin only; offer closing it as lost instead.
+- This command never moves a stage, changes a value or deletes a deal on its own. If the user asks for a change, show it and ask them to confirm before calling `nirvani_opportunity_update`, which is destructive: it overwrites the fields passed. Before a deal is marked won, read `nirvani_won_deal_invoicing_status`; when it is on, say in the plan that an invoice will be drafted or sent, by its mode. Deleting a deal is permanent and for a workspace admin only; offer closing it as lost instead.
 - Changing the stalled deal nudge is for a workspace admin and belongs to the automations command.
 - When a tool answers that the workspace has not granted access to an area yet, say so plainly and carry on with the rest.
 - Never invent a deal, an owner or an amount.

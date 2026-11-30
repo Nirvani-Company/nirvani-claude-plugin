@@ -31,13 +31,13 @@ Then one block per thread: contact, channel, how long they have waited, a one li
 Send nothing until the user approves a specific draft. Then, for that one thread:
 
 1. Read back the recipient, the channel and the final text, and ask the user to confirm.
-2. Call `nirvani_message_send` once with contactId, channel ("sms" or "email"), message, and subject for email. It is destructive: the contact receives the message and it cannot be recalled.
+2. Only after the user has confirmed, call `nirvani_message_send` once with contactId, channel (`sms` or `email`), message, and subject for email. It is destructive: the contact receives the message and it cannot be recalled.
 3. A send is a single attempt. If Nirvani answers that it did not confirm the send, check `nirvani_conversation_messages` before trying again, so the contact does not get it twice. A rate limit answer means it was not sent: wait a minute and ask before sending again.
 4. Report the message id, then move to the next thread.
 
 "Send them all" is not a confirmation. Go one thread at a time and get a yes for each. Never batch-send.
 
-After a reply is sent, you may offer to mark the conversation read with `nirvani_conversation_update`. Do it only if the user says yes.
+After a reply is sent, you may offer to mark the conversation read with `nirvani_conversation_update`. Do it only after the user has confirmed.
 
 ## Rules
 

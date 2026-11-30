@@ -32,8 +32,10 @@ The README marks which of these are destructive. Updates overwrite the fields yo
 ## Gotchas
 
 - **Duplicates.** Call `nirvani_contact_find_duplicate` with the email or phone before `nirvani_contact_create`. If one exists, update it with `nirvani_contact_update` instead. No tool merges two contacts; that is done in the workspace.
+- **Tags on an update replace the list.** Never pass tags to `nirvani_contact_update`: it replaces the contact's whole tag list. Add with `nirvani_contact_add_tags` and take off with `nirvani_contact_remove_tags`.
+- **A new contact can get an automated email.** When speed to lead is on, creating a contact with an email may send them its first email within minutes. Read `nirvani_speed_to_lead_status` and say so in the plan before the yes.
 - **Create or upsert a deal.** `nirvani_opportunity_create` always makes a new deal. `nirvani_opportunity_upsert` matches by contact and pipeline and overwrites the deal the contact already has there, so use it only when the user wants one deal per contact per pipeline, and say that an existing deal would be changed.
-- **Deal status values** are open, won, lost and abandoned. Marking a deal won can start won deal invoicing when a workspace admin has switched it on (see nirvani-automations). Say so before marking one won.
+- **Deal status values** are open, won, lost and abandoned. Marking a deal won sets off won deal invoicing when a workspace admin has switched it on: an invoice is drafted, or created and sent to the customer, by its mode. Read `nirvani_won_deal_invoicing_status` and put that in the plan before the yes (see nirvani-automations).
 - **Deal value** is a number in the workspace currency. Never guess one; leave it out when the user gave none.
 - **Task due dates** take YYYY-MM-DD (the end of that day in the workspace timezone) or a full ISO 8601 time.
 - **Task search by due date** reads the 500 tasks with the latest due dates and says when older matches may be missing. Pass that note on.
@@ -48,7 +50,7 @@ The README marks which of these are destructive. Updates overwrite the fields yo
 **"Add Priya Nair from Harbor Physio as a lead, she wants the onboarding package."**
 1. `nirvani_contact_find_duplicate` with her email or phone. None found.
 2. `nirvani_pipelines_list`; one pipeline, first stage "New lead".
-3. Show the plan: new contact (name, company, email), deal "Harbor Physio onboarding" in New lead with no value because none was given, task "Follow up with Priya" due tomorrow. Ask the user to confirm.
+3. Show the plan: new contact (name, company, email), deal "Harbor Physio onboarding" in New lead with no value because none was given, task "Follow up with Priya" due tomorrow, owned by the user as matched by email in `nirvani_users_list`. `nirvani_speed_to_lead_status` says it is on, so the plan adds: "creating this contact may send her the first email". Ask the user to confirm.
 4. After the yes: `nirvani_contact_create`, then `nirvani_opportunity_create` with the new contactId, then `nirvani_contact_task_create`. Report the three ids.
 
 **"Move Lakeside Dental to Proposal Sent and set it to 6,000."**

@@ -45,6 +45,7 @@ Every tool works on ids, and ids come from the lookup tools. Never guess one.
 6. **Never invent customer data, amounts or message text presented as the user's.** Label every draft DRAFT. If a fact is missing, ask.
 7. **A missing area is not an error.** When a tool answers that the workspace has not granted access to an area yet, say so plainly, say that a Nirvani admin can allow it, and carry on with the rest.
 8. **State a report's limits when you quote its numbers.** See nirvani-reports.
+9. **Put side-effect sends in the plan before the yes.** A confirmed write can set off an automation that reaches a customer: creating a contact (speed to lead), marking a deal won (won deal invoicing), marking an appointment showed (review request) or no-show (no-show recovery). Read that automation's status tool first, and when it is on, say in the plan what the customer may receive. See nirvani-automations.
 
 ## Writes that are sent once
 
