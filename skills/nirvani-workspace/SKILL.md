@@ -5,7 +5,7 @@ description: Core rules for working in a Nirvani workspace through the Nirvani c
 
 # Working in a Nirvani workspace
 
-The Nirvani connector exposes 149 tools prefixed `nirvani_`: 75 read tools and 74 write tools. Read tools never change data. Write tools create, change or remove customer records, send real messages, and bill customers. The README lists every tool by area and marks each one that is destructive or for a workspace admin only.
+The Nirvani connector exposes 154 tools prefixed `nirvani_`: 79 read tools and 75 write tools. Read tools never change data. Write tools create, change or remove customer records, send real messages, and bill customers. The README lists every tool by area and marks each one that is destructive or for a workspace admin only.
 
 This is the core skill. It holds the rules that apply everywhere. Load the topic skill for the area you are working in:
 
@@ -16,10 +16,12 @@ This is the core skill. It holds the rules that apply everywhere. Load the topic
 | Calendars, free slots, booking, blocked time, appointment notes, no-shows | nirvani-scheduling |
 | Invoices, estimates, recurring invoices, payments, products, coupons, documents | nirvani-billing |
 | Social and blog posts, media, trigger links, funnels, surveys, forms, email campaigns | nirvani-marketing |
-| The five reports and what each number means | nirvani-reports |
+| The eight reports and what each number means | nirvani-reports |
 | The seven automations and how to switch one on | nirvani-automations |
 
-The plugin's slash commands run the common workflows end to end (morning brief, pipeline review, cash, inbox, new lead, after call, book, no-shows, invoice, week review, contact, clean-up, automations, content, setup check). When a request matches one, follow that command's steps.
+The plugin's slash commands run the common workflows end to end (morning brief, end of day, inbox, review replies, new lead, new client, contact, deal desk, book, after call, invoice, quote to cash, cash, no-shows, win back, pipeline review, week review, owner report, content, clean-up, setup check, automations). When a request matches one, follow that command's steps.
+
+The connector serves the same 22 workflows itself, so they also work where this plugin's commands are not installed. `nirvani_playbook` is a read tool: with no name it lists the playbooks with what each one needs, and with a name (for example morning brief or quote to cash, in any spelling) and what the user gave as input it returns the steps, which name the tools to run and where to stop for the user's yes. Reading a playbook changes nothing. When a command file is loaded, follow the command; otherwise get the playbook.
 
 ## Start every task from an id
 
@@ -44,12 +46,12 @@ Every tool works on ids, and ids come from the lookup tools. Never guess one.
 5. **Respect do not disturb.** Before drafting a message, read the contact's settings with `nirvani_contact_get`. Do not draft or send on a channel that is switched off, and say that the channel is off.
 6. **Never invent customer data, amounts or message text presented as the user's.** Label every draft DRAFT. If a fact is missing, ask.
 7. **A missing area is not an error.** When a tool answers that the workspace has not granted access to an area yet, say so plainly, say that a Nirvani admin can allow it, and carry on with the rest.
-8. **State a report's limits when you quote its numbers.** See nirvani-reports.
+8. **State a report's limits when you quote its numbers.** Amounts are totalled per currency and never summed across currencies. See nirvani-reports.
 9. **Put side-effect sends in the plan before the yes.** A confirmed write can set off an automation that reaches a customer: creating a contact (speed to lead), marking a deal won (won deal invoicing), marking an appointment showed (review request) or no-show (no-show recovery). Read that automation's status tool first, and when it is on, say in the plan what the customer may receive. See nirvani-automations.
 
 ## Writes that are sent once
 
-Sending a message and creating a task are single attempts: the connector tries once and never repeats it automatically. The same holds for every send, every delete, recording a payment, and creating invoices, posts, media files, trigger links, tags and custom fields.
+Sending a message and creating a task are single attempts: the connector tries once and never repeats it automatically. The same holds for every send, every delete, recording a payment, scheduling a blog post, and creating invoices, posts, media files, trigger links, tags and custom fields.
 
 - If the answer says Nirvani did not confirm the write, do not try again straight away. Check first, with the tool the answer names: `nirvani_conversation_messages` after `nirvani_message_send`, `nirvani_contact_tasks_list` after `nirvani_contact_task_create`, `nirvani_invoice_get` after an invoice send or a payment.
 - Try again only when the check shows the write did not happen. Tell the user what you found either way.
@@ -65,7 +67,7 @@ Sending a message and creating a task are single attempts: the connector tries o
 
 - Call `nirvani_tags_list` before tagging, so you reuse the names automations key on. `nirvani_contacts_bulk_tag` changes up to 100 contacts at once and can start or stop automations keyed on the tag, so read the list of contacts back first.
 - `nirvani_contact_workflow_add` starts a workflow that can message the contact. Name the workflow and the contact and confirm first.
-- `nirvani_custom_field_create` (text, number, money, phone and date fields) and `nirvani_custom_value_update` are for a workspace admin only. No tool removes a custom field again, and a changed custom value is overwritten everywhere it is used, straight away.
+- `nirvani_custom_field_create` and `nirvani_custom_value_update` are for a workspace admin only. A custom field is text, long text, number, decimal, money, phone or date, or a field with choices: dropdown and radio take one choice, checkbox and multi-select take several. A field with choices needs its options (1 to 50, each different) and no other type takes them. Read the name, the type and every option back and confirm them first: no tool removes a custom field again or changes its type or its options. After creating one, report the options as the answer shows them, not as they were sent. When the answer says the field was made without all of its choices, do not create it again: say which choices are missing and that they are added to the field in the workspace's settings. A changed custom value is overwritten everywhere it is used, straight away.
 
 ## Reading results
 

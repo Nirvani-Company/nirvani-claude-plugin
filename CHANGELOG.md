@@ -4,6 +4,24 @@ All notable changes to the Nirvani plugin for Claude are recorded here. The form
 
 Each release section is headed `## [x.y.z] - YYYY-MM-DD`. The newest release comes first and must match the `version` in `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`; CI enforces it.
 
+## [1.5.0] - 2026-11-30
+
+### Added
+
+- Seven slash commands, 22 in all: `quote-to-cash` (estimate, then invoice, then a recorded payment, one stage per yes), `win-back` (past customers with nothing on record for 90 days, up to 20, each with a drafted outreach), `new-client` (contact, business, deal, tasks and first appointment, confirmed group by group), `review-replies` (a drafted reply per review or comment in the inbox, to post from the workspace), and three that only read: `owner-report`, `deal-desk` and `end-of-day`.
+- Five more tools, 154 in all: 79 read and 75 write. `nirvani_playbook` serves the 22 workflows to any client. `nirvani_revenue_report`, `nirvani_team_report` and `nirvani_deal_owner_report` bring the reports to eight. `nirvani_blog_post_schedule` creates a blog post that goes public on its own at a set time.
+- Packages for other AI clients, in this repository: a Gemini CLI extension (`gemini-extension.json`, `GEMINI.md` and 22 commands in `commands/nirvani/`), a Codex package (`codex/`), and Cursor and VS Code packages (`clients/`). The README's "Use with other AI clients" section says what each installs, how, and whether its format was confirmed against the client's documentation.
+- One source for the core rules every other client gets, `rules/nirvani-rules.md`. `scripts/sync-clients.mjs` writes each client's copy and the Gemini CLI commands, and the repository checks fail when one is out of date.
+- The README explains toolsets (`?toolsets=core`, `?mode=read`): a shorter tool list for clients that cap the number of tools. They are a convenience filter, not an access control.
+- Repository checks for the new parts: quote-to-cash never names the tool that creates and sends an invoice in one step; review-replies never claims a reply was posted; the content command schedules only a blog post, with its own tool; every generated client file matches its source; every client config points at the Nirvani server and nowhere else; the Gemini CLI manifest carries the plugin's version; and the admin only tools the core rules list are the ones the README marks.
+
+### Changed
+
+- The `content` command can schedule the blog post, only when you ask for that in so many words and confirm the exact time. It still never publishes and never schedules a social post.
+- Failed payment recovery can also make a task for a past-due subscription when a workspace admin includes those. Its status lists past-due subscriptions either way. The `automations` command and the `nirvani-automations` skill ask about it.
+- `nirvani_custom_field_create` can create a field with choices (dropdown, radio, checkbox or multi-select) with its options. The `nirvani-workspace` skill has the admin confirm every option, since neither a field nor its options can be changed afterwards.
+- The `nirvani-reports` skill covers the three new reports and their limits, and the `nirvani-marketing` skill covers scheduling a blog post.
+
 ## [1.4.0] - 2026-11-30
 
 ### Added
@@ -66,6 +84,7 @@ First public release.
 - Marketplace manifest, so Claude Code installs the plugin straight from this repository.
 - Listing icon, privacy policy link, security policy, support routes and release automation.
 
+[1.5.0]: https://github.com/Nirvani-Company/nirvani-claude-plugin/releases/tag/nirvani--v1.5.0
 [1.4.0]: https://github.com/Nirvani-Company/nirvani-claude-plugin/releases/tag/nirvani--v1.4.0
 [1.3.0]: https://github.com/Nirvani-Company/nirvani-claude-plugin/releases/tag/nirvani--v1.3.0
 [1.2.0]: https://github.com/Nirvani-Company/nirvani-claude-plugin/releases/tag/nirvani--v1.2.0

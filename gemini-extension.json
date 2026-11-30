@@ -1,0 +1,11 @@
+{
+  "name": "nirvani",
+  "version": "1.5.0",
+  "description": "Run your Nirvani workspace from Gemini CLI: contacts, deals, calendars, conversations, invoices, reports and automations, with 22 ready-made workflows.",
+  "mcpServers": {
+    "nirvani": {
+      "httpUrl": "https://mcp.nirvani.ai/mcp"
+    }
+  },
+  "contextFileName": "GEMINI.md"
+}

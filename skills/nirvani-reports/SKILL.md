@@ -1,11 +1,11 @@
 ---
 name: nirvani-reports
-description: Use when the user asks for numbers about their Nirvani workspace, such as cash owed and collected, pipeline value and win rate, where leads come from, who is waiting for a reply, or no-show rates. Explains the five read-only reports, what each number means and the stated limits to repeat when quoting them. Load nirvani-workspace first for the shared safety rules.
+description: Use when the user asks for numbers about their Nirvani workspace, such as cash owed and collected, pipeline value and win rate, where leads come from, who is waiting for a reply, no-show rates, revenue by month and line item, the work per team member, or the pipeline per deal owner. Explains the eight read-only reports, what each number means and the stated limits to repeat when quoting them. Load nirvani-workspace first for the shared safety rules.
 ---
 
-# The five Nirvani reports
+# The eight Nirvani reports
 
-Five read-only summaries any member can ask for. They change nothing and send nothing. None returns message or note text. This skill says what each number means and which limits to state when you quote it. The shared rules are in the nirvani-workspace skill.
+Eight read-only summaries any member can ask for. They change nothing and send nothing. None returns message or note text. This skill says what each number means and which limits to state when you quote it. The shared rules are in the nirvani-workspace skill.
 
 | Report | Tool | Period | Narrow by |
 | --- | --- | --- | --- |
@@ -14,6 +14,9 @@ Five read-only summaries any member can ask for. They change nothing and send no
 | Lead sources | `nirvani_lead_source_report` | days, default 30, at most 90 | none |
 | Unanswered conversations | `nirvani_unanswered_report` | as of now | limit (default 10, at most 50), minHours |
 | No-shows | `nirvani_no_show_report` | days, default 30, at most 31 | calendarId |
+| Revenue | `nirvani_revenue_report` | days, default 90, at most 365 | none |
+| Team | `nirvani_team_report` | days, default 30, at most 31 | none |
+| Deal owners | `nirvani_deal_owner_report` | days, default 30, at most 90 | pipelineId |
 
 Days end today in workspace time: 1 is today only, 7 the last week.
 
@@ -66,6 +69,30 @@ Days end today in workspace time: 1 is today only, 7 the last week.
 
 **Behind the numbers:** `nirvani_calendar_events_list`, `nirvani_contact_appointments_list`.
 
+## Revenue report
+
+**What it shows:** what was collected over the period per calendar month and by what the payments were for, less refunds; and the line items of the invoices issued in that time that are paid in full or in part, largest first.
+
+**Limits to state:** amounts are per currency. Payments count on the day they were made and line items by the day their invoice was issued, so the two do not add up to each other. An invoice's paid amount is split across its lines by each line's share, so a discount, a tax or a part payment falls on every line alike. A payment with no stated purpose is grouped as unknown, and an invoice that comes without lines is counted under no item. A month the period covers only in part is marked as partial. Three things the report cannot tell apart, and says so: a payment marked partly refunded with no refund amount is counted in full, a payment recorded by hand on an invoice may not be in the payments list, and test payments are counted like any other. Payments and line items are read apart, so one half can be reported while the other is named as missing. The report says when it reached its read cap or left a part out; repeat it.
+
+**Behind the numbers:** `nirvani_payments_list`, `nirvani_invoices_list`, `nirvani_invoice_get`.
+
+## Team report
+
+**What it shows:** per team member, open and overdue tasks, appointments held and no-shows over the period, open deals owned with their value, deals won in the period, and conversations assigned with how many have a newest message from the contact. Every member gets a line, and work with no owner is one line, unassigned.
+
+**Limits to state:** tasks, open deals and conversations are as of now; only appointments and won deals follow the days asked for. An appointment counts as held when it is marked showed. The conversation count is among the conversations assigned to that member whose newest message is from the contact; it is not the unanswered report's number. When the report says conversations do not name who they are assigned to, leave those numbers out and say why. It reads up to set caps of tasks, deals, conversations and calendars: a number from a list cut short is given as "at least", and every part it could not read is named. A removed member who still owns work is marked as no longer on the team.
+
+**Behind the numbers:** `nirvani_tasks_search`, `nirvani_opportunities_search`, `nirvani_calendar_events_list`, `nirvani_conversations_search`, `nirvani_users_list`.
+
+## Deal owner report
+
+**What it shows:** the pipeline per deal owner: open deals and their value, deals won and lost over the period with each owner's win rate, and the average age of their open deals. Deals with no owner are grouped as unassigned.
+
+**Limits to state:** the same as the pipeline report. A deal counts as won or lost on the day its status changed. Past the report's read cap the numbers are given as "at least" and the win rate is left out. An owner removed from the team is marked as no longer on the team. A win rate over a handful of deals says little; give the counts beside it.
+
+**Behind the numbers:** `nirvani_opportunities_search`, `nirvani_users_list`.
+
 ## Worked examples
 
 **"Who has been waiting longest for a reply?"**
@@ -80,4 +107,10 @@ Days end today in workspace time: 1 is today only, 7 the last week.
 **"Which lead source is working?"**
 `nirvani_lead_source_report`. Rank sources by won deals and value, name the size of the unknown group, and do not claim a cause.
 
-The morning brief, week review, cash, pipeline review, inbox and no-shows commands each build on these reports.
+**"How did we do this month?"**
+`nirvani_revenue_report` with days 30 for what was collected by month and the largest line items, and `nirvani_cash_report` for what is owed now. Say: "Payments count on the day they were made and line items by the day their invoice was issued, so the two do not add up to each other."
+
+**"Who on the team is behind?"**
+`nirvani_team_report`. Name the members with the most overdue tasks and waiting conversations, with the counts, and add: "Tasks and conversations are as of now."
+
+The morning brief, end of day, week review, owner report, cash, pipeline review, inbox and no-shows commands each build on these reports.

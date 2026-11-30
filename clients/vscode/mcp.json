@@ -1,0 +1,8 @@
+{
+  "servers": {
+    "nirvani": {
+      "type": "http",
+      "url": "https://mcp.nirvani.ai/mcp?toolsets=core"
+    }
+  }
+}

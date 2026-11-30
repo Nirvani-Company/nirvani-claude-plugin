@@ -1,6 +1,6 @@
 ---
 name: nirvani-marketing
-description: Use when the user drafts or reviews marketing content in their Nirvani workspace. Covers social posts and connected social accounts, blog posts and blog sites, the media library, trigger links, funnels and websites, surveys and forms with their submissions, and email campaigns. Posts are saved as drafts unless the user asks to publish in so many words. Load nirvani-workspace first for the shared safety rules.
+description: Use when the user drafts or reviews marketing content in their Nirvani workspace. Covers social posts and connected social accounts, blog posts and blog sites, the media library, trigger links, funnels and websites, surveys and forms with their submissions, and email campaigns. Posts are saved as drafts unless the user asks to publish or schedule in so many words. Load nirvani-workspace first for the shared safety rules.
 ---
 
 # Marketing in Nirvani: content and lead capture
@@ -12,7 +12,7 @@ The shared rules are in the nirvani-workspace skill. This skill adds what is spe
 | Job | Read | Write |
 | --- | --- | --- |
 | Social | `nirvani_social_accounts_list`, `nirvani_social_posts_list` | `nirvani_social_post_create` (destructive) |
-| Blog | `nirvani_blog_sites_list`, `nirvani_blog_posts_list` | `nirvani_blog_post_create` (destructive) |
+| Blog | `nirvani_blog_sites_list`, `nirvani_blog_posts_list` | `nirvani_blog_post_create` (destructive), `nirvani_blog_post_schedule` (destructive) |
 | Media | `nirvani_media_list` | `nirvani_media_upload` |
 | Trigger links | `nirvani_trigger_links_list` | `nirvani_trigger_link_create` |
 | Funnels and websites | `nirvani_funnels_list`, `nirvani_funnel_pages_list` | none |
@@ -46,6 +46,15 @@ Only when the user asks for it in so many words, for that post.
 
 One post per confirmation. Never publish a set of posts on one yes.
 
+### Scheduling a blog post
+
+`nirvani_blog_post_create` cannot schedule. A blog post that should go public later is made with `nirvani_blog_post_schedule`, its own destructive tool, only when the user asks for the post to be scheduled in so many words.
+
+1. It makes a new post that goes public on its own at publishAt. It does not change a draft that was already saved, so a post is either saved as a draft or scheduled, not both. If a draft exists, say that scheduling makes a second post and that the draft is then removed in the workspace.
+2. publishAt is an ISO 8601 date and time with the workspace offset, at least 5 minutes and at most 365 days ahead. `nirvani_whoami` reports the workspace timezone.
+3. Read back the blog site, the title, and the date and time with the timezone. Say that from that time on the post is public and that no tool here cancels or moves the schedule: that is done in the workspace. Get a clear yes, then call it once with blogId, title, html, description and publishAt.
+4. It is a single attempt. If Nirvani did not confirm it, or stored the post as something other than scheduled, check `nirvani_blog_posts_list` and do not create the post again. When the answer says the scheduled status was not confirmed, the post may be waiting, a draft, or public already: tell the user to look at it in the workspace's blog, and do not say it is not public yet.
+
 ## Gotchas
 
 - **One text for every account.** A social post is shared by every account named, so its text must fit the account with the tightest limit. Some accounts need a picture or a video.
@@ -74,4 +83,4 @@ One post per confirmation. Never publish a set of posts on one yes.
 2. Read the text back in full and say: "Publish this now on these two accounts? It is public at once and cannot be recalled from here."
 3. After a clear yes: `nirvani_social_post_create` with text, accountIds and publishNow true.
 
-For a brief turned into a social draft and a blog draft in one go, use the content command.
+For a brief turned into a social draft and a blog draft in one go, use the content command. It schedules the blog post only when asked, by the steps above.

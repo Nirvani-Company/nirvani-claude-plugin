@@ -7,13 +7,13 @@
   },
   "metadata": {
     "description": "Official Nirvani plugins for Claude.",
-    "version": "1.4.0"
+    "version": "1.5.0"
   },
   "plugins": [
     {
       "name": "nirvani",
       "source": "./",
-      "version": "1.4.0",
+      "version": "1.5.0",
       "description": "Run your whole customer operation in Nirvani from Claude: one-line commands for the morning brief, inbox, pipeline, cash, booking and invoices, with skills and agents that only read for contacts, deals, appointments, messages, billing, content, reports and automations.",
       "author": {
         "name": "Nirvani Company",

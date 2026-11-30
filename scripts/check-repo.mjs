@@ -9,6 +9,7 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { ROOT, Report, isBinaryPath, readJson, readText, repoFiles } from "./lib.mjs";
+import { GEMINI_COMMANDS_DIR, RULES_PATH, RULE_COPIES, generatedFiles, playbookName, strayGeminiCommands } from "./sync-clients.mjs";
 
 const args = new Set(process.argv.slice(2));
 const report = new Report("Repository checks");
@@ -33,6 +34,17 @@ const REQUIRED_FILES = [
   ".github/ISSUE_TEMPLATE/config.yml",
   ".github/ISSUE_TEMPLATE/bug_report.yml",
   ".github/ISSUE_TEMPLATE/feature_request.yml",
+  "rules/nirvani-rules.md",
+  "gemini-extension.json",
+  "GEMINI.md",
+  "codex/README.md",
+  "codex/AGENTS.md",
+  "codex/config.toml",
+  "clients/README.md",
+  "clients/cursor/mcp.json",
+  "clients/cursor/nirvani.mdc",
+  "clients/vscode/mcp.json",
+  "clients/vscode/copilot-instructions.md",
 ];
 
 const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?$/;
@@ -335,24 +347,63 @@ check("Commands keep their hard limits", () => {
   const types = documentedTools();
   const content = "commands/content.md";
   if (commandFiles.includes(content)) {
-    readText(content).split("\n").forEach((line, index) => {
+    const text = readText(content);
+    text.split("\n").forEach((line, index) => {
       for (const option of ["publishNow", "scheduleAt"]) {
-        assert(!line.includes(option) || /do not pass/i.test(line), `${content}:${index + 1} names ${option} outside a "do not pass" sentence; this command saves drafts only`);
+        assert(!line.includes(option) || /do not pass/i.test(line), `${content}:${index + 1} names ${option} outside a "do not pass" sentence; this command never publishes and never schedules a social post`);
       }
     });
+    // A blog post is scheduled with its own tool, only when asked. The social post never is.
+    assert(text.includes("The social post is never scheduled here"), `${content} must say that the social post is never scheduled here`);
+    assert(/A yes to saving drafts is not a yes to scheduling/.test(text), `${content} must say that a yes to saving drafts is not a yes to scheduling`);
   }
-  const invoice = "commands/invoice.md";
-  if (commandFiles.includes(invoice)) {
-    // The invoice tools whose README row says they create and send in one step.
-    const readme = readText("README.md");
-    const rowOf = (name) => readme.match(new RegExp("^\\|\\s*`" + name + "`.*$", "m"))?.[0] ?? "";
-    const sendOnCreate = [...types.keys()].filter((name) => name.includes("invoice") && /send it .*in one step/.test(rowOf(name)));
-    assert(sendOnCreate.length > 0, "README no longer marks a tool that creates and sends an invoice in one step; update this check");
-    const text = readText(invoice);
+
+  // The invoice tools whose README row says they create and send in one step. Commands that bill go draft, review, send.
+  const readme = readText("README.md");
+  const rowOf = (name) => readme.match(new RegExp("^\\|\\s*`" + name + "`.*$", "m"))?.[0] ?? "";
+  const sendOnCreate = [...types.keys()].filter((name) => name.includes("invoice") && /send it .*in one step/.test(rowOf(name)));
+  assert(sendOnCreate.length > 0, "README no longer marks a tool that creates and sends an invoice in one step; update this check");
+  for (const path of ["commands/invoice.md", "commands/quote-to-cash.md", "commands/new-client.md"]) {
+    if (!commandFiles.includes(path)) continue;
+    const text = readText(path);
     const used = sendOnCreate.filter((name) => text.includes(name));
-    assert(used.length === 0, `${invoice} names ${used.join(", ")}, which creates and sends in one step; this command goes draft, review, send`);
+    assert(used.length === 0, `${path} names ${used.join(", ")}, which creates and sends in one step; this command goes draft, review, send`);
   }
-  return "content saves drafts only, invoice never creates and sends in one step";
+
+  const mustSay = {
+    "commands/quote-to-cash.md": ["One stage per confirmation", "Go draft, review, send, every time"],
+    "commands/win-back.md": ["The list is capped at 20 and the checks at 40", "Never batch-send", "enrolls nobody in a workflow or a campaign"],
+    "commands/new-client.md": ["A yes to one group is not a yes to the next", "Book only a slot that"],
+    "commands/review-replies.md": ["Never say a reply was posted", "They cannot be posted from here", "Never batch-send", "in exchange for changing or removing a review"],
+  };
+  for (const [path, sentences] of Object.entries(mustSay)) {
+    if (!commandFiles.includes(path)) continue;
+    const text = readText(path);
+    for (const sentence of sentences) assert(text.includes(sentence), `${path} lost a rule it must keep: "${sentence}"`);
+  }
+
+  // No tool posts a reply on a review site, so the command must never say one was posted from here.
+  const reviews = "commands/review-replies.md";
+  if (commandFiles.includes(reviews)) {
+    readText(reviews).split("\n").forEach((line, index) => {
+      const claims = /\b(?:reply|replies|response|responses)\b[^.]*\b(?:was|were|is|are|has been|have been|gets?|will be) (?:posted|published)\b/i.test(line) || /\b(?:post|publish)(?:es|ed|ing)? (?:the|a|each|this|your) (?:reply|replies|response)s? (?:to|on) (?:the|a) (?:review|site)/i.test(line);
+      const allowed = /\bnever\b|\bcannot\b|in the workspace/i.test(line);
+      assert(!claims || allowed, `${reviews}:${index + 1} reads as if a reply is posted from here; no tool posts a reply on a review site`);
+    });
+    const { body } = component(reviews);
+    const writes = [...new Set([...body.matchAll(TOOL_NAME)].map((m) => m[0]))].filter((name) => types.get(name)?.startsWith("Write"));
+    const allowedWrites = ["nirvani_message_send", "nirvani_conversation_update"];
+    const extra = writes.filter((name) => !allowedWrites.includes(name));
+    assert(extra.length === 0, `${reviews} names ${extra.join(", ")}; it may only send a private message and mark a conversation read`);
+  }
+
+  // Commands that must stay read-only keep the words the read-only check keys on.
+  for (const name of ["morning-brief", "week-review", "contact", "setup-check", "owner-report", "deal-desk", "end-of-day"]) {
+    const path = `commands/${name}.md`;
+    if (!commandFiles.includes(path)) continue;
+    assert(/\breads only\b/i.test(component(path).fields.description ?? ""), `${path} must be described as "Reads only", so the check that it names no write tool applies`);
+  }
+  return "content never publishes and schedules only a blog post, billing commands never create and send in one step, review replies are never posted from here, seven commands stay read-only";
 });
 
 check("README counts of commands, skills and agents match the files", () => {
@@ -389,6 +440,148 @@ check("README lists every command, skill and agent", () => {
   }
   assert(missing.length === 0, `README does not list: ${missing.join(", ")}`);
   return `${commandFiles.length} commands, ${skillFiles.length} skills, ${agentFiles.length} agents`;
+});
+
+// The packages for other AI clients: one source for the rules, and nothing that points anywhere but the Nirvani server.
+const SERVER_URL = () => Object.values(mcp?.mcpServers ?? {})[0]?.url;
+
+/** A client config may narrow the tool list on the address and nothing else. */
+function assertServerAddress(value, where) {
+  const base = SERVER_URL();
+  assert(typeof value === "string", `${where} has no server address`);
+  const url = new URL(value);
+  assert(`${url.origin}${url.pathname}` === base, `${where} points at ${url.origin}${url.pathname}, not ${base}`);
+  for (const key of url.searchParams.keys()) assert(["toolsets", "mode"].includes(key), `${where} carries the parameter "${key}"; only toolsets and mode are allowed`);
+  assert(url.username === "" && url.password === "" && url.hash === "", `${where} must be a plain address`);
+}
+
+function assertNoLocalProcess(server, where) {
+  for (const key of ["command", "args", "env", "headers", "cwd"]) assert(!(key in server), `${where} must not set "${key}": the server is remote and needs no secret in a file`);
+}
+
+check("Client rule files hold the canonical rules word for word", () => {
+  const rules = readText(RULES_PATH).trim();
+  assert(rules.length >= 500, `${RULES_PATH} is too short to be the core rules`);
+  for (const path of RULE_COPIES) {
+    assert(existsSync(resolve(ROOT, path)), `${path} is missing; run node scripts/sync-clients.mjs`);
+    assert(readText(path).includes(rules), `${path} does not hold ${RULES_PATH} word for word; run node scripts/sync-clients.mjs`);
+  }
+  return `${RULE_COPIES.length} copies of ${RULES_PATH}`;
+});
+
+check("Generated client files are up to date", () => {
+  const expected = generatedFiles();
+  const stale = [...expected].filter(([path, content]) => !existsSync(resolve(ROOT, path)) || readText(path) !== content).map(([path]) => path);
+  assert(stale.length === 0, `out of date, run node scripts/sync-clients.mjs: ${stale.join(", ")}`);
+  const stray = strayGeminiCommands();
+  assert(stray.length === 0, `no slash command stands behind: ${stray.join(", ")}`);
+  const toml = [...expected.keys()].filter((path) => path.startsWith(`${GEMINI_COMMANDS_DIR}/`));
+  assert(toml.length === commandFiles.length, `${toml.length} Gemini CLI commands for ${commandFiles.length} slash commands`);
+  for (const path of toml) {
+    const text = readText(path);
+    const command = path.slice(GEMINI_COMMANDS_DIR.length + 1, -".toml".length);
+    assert(text.includes("nirvani_playbook") && text.includes(`name "${playbookName(command)}"`), `${path} does not fetch the ${playbookName(command)} playbook`);
+    // Gemini CLI runs !{...} as a shell command and reads @{...} as a file.
+    assert(!text.includes("!{") && !text.includes("@{"), `${path} holds !{ or @{, which Gemini CLI would run or read`);
+    assert(/^description = ".+"$/m.test(text) && /^prompt = """$/m.test(text), `${path} needs a description and a prompt`);
+  }
+  return `${expected.size} files, ${toml.length} Gemini CLI commands`;
+});
+
+check("Core rules name real tools, the admin only tools and every playbook", () => {
+  const types = documentedTools();
+  const rules = readText(RULES_PATH);
+  const names = [...new Set([...rules.matchAll(TOOL_NAME)].map((m) => m[0]))];
+  const unknown = names.filter((name) => !types.has(name));
+  assert(unknown.length === 0, `${RULES_PATH} names tools the README does not document: ${unknown.join(", ")}`);
+  const adminRule = rules.split("\n").find((line) => /for a workspace admin only/.test(line)) ?? "";
+  const listed = [...adminRule.matchAll(TOOL_NAME)].map((m) => m[0]).filter((name) => types.get(name).includes("admin only")).sort();
+  const admin = [...types].filter(([, type]) => type.includes("admin only")).map(([name]) => name).sort();
+  assert(JSON.stringify(listed) === JSON.stringify(admin), `${RULES_PATH} must list exactly the README's admin only tools; missing: ${admin.filter((name) => !listed.includes(name)).join(", ") || "none"}`);
+  const playbooks = commandFiles.map((path) => playbookName(path.slice("commands/".length, -".md".length)));
+  const playbookRule = rules.split("\n").find((line) => line.includes("The names:")) ?? "";
+  const given = playbookRule.slice(playbookRule.indexOf("The names:") + "The names:".length).replace(/\.\s*$/, "").split(",").map((name) => name.trim()).filter(Boolean);
+  assert(JSON.stringify([...given].sort()) === JSON.stringify([...playbooks].sort()), `${RULES_PATH} must name exactly the ${playbooks.length} playbooks behind the slash commands`);
+  const count = rules.match(/has (\d+) ready-made workflows/);
+  assert(count && Number(count[1]) === playbooks.length, `${RULES_PATH} must say "has ${playbooks.length} ready-made workflows"`);
+  for (const phrase of ["Confirm before any write", "One yes per item", "drafted and shown before it is sent", "never summed across currencies", "never guess one"]) {
+    assert(rules.includes(phrase), `${RULES_PATH} lost a core rule: "${phrase}"`);
+  }
+  return `${names.length} tools, ${admin.length} admin only, ${playbooks.length} playbooks`;
+});
+
+check("Client packages point only at the Nirvani server", () => {
+  assert(plugin && mcp, "manifests did not load");
+  const gemini = readJson("gemini-extension.json");
+  const known = ["name", "version", "description", "mcpServers", "contextFileName"];
+  const extra = Object.keys(gemini).filter((key) => !known.includes(key));
+  assert(extra.length === 0, `gemini-extension.json has fields this check does not know: ${extra.join(", ")}`);
+  assert(gemini.name === plugin.name, `gemini-extension.json name "${gemini.name}" must be "${plugin.name}", so its commands are /${plugin.name}:<name>`);
+  assert(gemini.version === plugin.version, `gemini-extension.json version ${gemini.version} differs from plugin.json ${plugin.version}`);
+  assert(typeof gemini.description === "string" && gemini.description.length >= 40, "gemini-extension.json needs a description");
+  assert(gemini.contextFileName === "GEMINI.md", 'gemini-extension.json contextFileName must be "GEMINI.md"');
+  const geminiServers = Object.entries(gemini.mcpServers ?? {});
+  assert(geminiServers.length === 1, "gemini-extension.json must define exactly one server");
+  for (const [name, server] of geminiServers) {
+    assertNoLocalProcess(server, `gemini-extension.json server "${name}"`);
+    assert(!("url" in server), `gemini-extension.json server "${name}" must use httpUrl; Gemini CLI reads url as an SSE endpoint`);
+    assertServerAddress(server.httpUrl, `gemini-extension.json server "${name}"`);
+  }
+
+  const cursor = readJson("clients/cursor/mcp.json");
+  const cursorServers = Object.entries(cursor.mcpServers ?? {});
+  assert(cursorServers.length === 1, "clients/cursor/mcp.json must define exactly one server");
+  for (const [name, server] of cursorServers) {
+    assertNoLocalProcess(server, `clients/cursor/mcp.json server "${name}"`);
+    assertServerAddress(server.url, `clients/cursor/mcp.json server "${name}"`);
+  }
+
+  const vscode = readJson("clients/vscode/mcp.json");
+  const vscodeServers = Object.entries(vscode.servers ?? {});
+  assert(vscodeServers.length === 1, "clients/vscode/mcp.json must define exactly one server");
+  for (const [name, server] of vscodeServers) {
+    assertNoLocalProcess(server, `clients/vscode/mcp.json server "${name}"`);
+    assert(server.type === "http", `clients/vscode/mcp.json server "${name}" must use type "http"`);
+    assertServerAddress(server.url, `clients/vscode/mcp.json server "${name}"`);
+  }
+
+  const codex = readText("codex/config.toml");
+  assert(/^\[mcp_servers\.[a-z0-9_-]+\]$/m.test(codex), "codex/config.toml must hold one [mcp_servers.<name>] table");
+  const codexUrl = codex.match(/^url = "([^"]+)"$/m)?.[1];
+  assertServerAddress(codexUrl, "codex/config.toml");
+  assert(!/^\s*(?:command|args|bearer_token|http_headers)\b/m.test(codex), "codex/config.toml must not run a command or hold a token or headers");
+
+  // Every Nirvani server address in the client pages is the server, with at most a toolset or mode on it.
+  const pages = ["codex/README.md", "clients/README.md"];
+  const host = new URL(SERVER_URL()).host;
+  const documented = documentedTools().size;
+  for (const path of pages) {
+    const text = readText(path);
+    for (const match of text.matchAll(/https:\/\/[^\s)<>"'`|]+/g)) {
+      const address = match[0].replace(/[.,;:]+$/, "");
+      if (new URL(address).host === host) assertServerAddress(address, `${path} (${address})`);
+    }
+    for (const match of text.matchAll(/\b(?:all|of) (\d+)\b/g)) assert(Number(match[1]) === documented, `${path} says ${match[1]} tools but the README lists ${documented}`);
+    assert(/Verification status:/.test(text), `${path} must state its verification status`);
+  }
+
+  // The Cursor install link carries the same server entry as the config file beside it.
+  const link = readText("clients/README.md").match(/cursor:\/\/anysphere\.cursor-deeplink\/mcp\/install\?name=([a-z0-9-]+)&config=([A-Za-z0-9+/=]+)/);
+  if (link) {
+    assert(link[1] === cursorServers[0][0], `the Cursor install link names "${link[1]}", the config file "${cursorServers[0][0]}"`);
+    const decoded = JSON.parse(Buffer.from(link[2], "base64").toString("utf8"));
+    assert(JSON.stringify(decoded) === JSON.stringify(cursorServers[0][1]), "the Cursor install link does not carry the server entry of clients/cursor/mcp.json");
+  }
+
+  // A root AGENTS.md would instruct agents working on this repository, not the people who install from it.
+  assert(!existsSync(resolve(ROOT, "AGENTS.md")), "AGENTS.md at the root is read as instructions for work on this repository; the rules for users are in codex/AGENTS.md");
+
+  const readme = readText("README.md");
+  assert(readme.includes("## Use with other AI clients"), 'README needs the section "Use with other AI clients"');
+  for (const path of ["rules/nirvani-rules.md", "codex/README.md", "clients/README.md", "gemini-extension.json", "GEMINI.md"]) {
+    assert(readme.includes(path), `README's section on other AI clients must name ${path}`);
+  }
+  return "Gemini CLI, Codex, Cursor, VS Code";
 });
 
 check("Repository settings file is well formed", () => {
