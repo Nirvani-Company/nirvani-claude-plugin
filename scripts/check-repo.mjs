@@ -193,6 +193,124 @@ check("README documents install, tools and every tool the skill names", () => {
   return `${words} words, ${documented.size} tools documented`;
 });
 
+// The plugin's markdown components. A command's name is its file name; an agent's is its frontmatter name.
+const skillFiles = files.filter((path) => /^skills\/[^/]+\/SKILL\.md$/.test(path));
+const commandFiles = files.filter((path) => /^commands\/[^/]+\.md$/.test(path));
+const agentFiles = files.filter((path) => /^agents\/[^/]+\.md$/.test(path));
+const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+/** Splits a markdown component into its frontmatter fields and its body. Values are read as plain single-line scalars. */
+function component(path) {
+  const text = readText(path);
+  const match = text.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+  assert(match, `${path} has no frontmatter block`);
+  const fields = {};
+  for (const line of match[1].split("\n")) {
+    const field = line.match(/^([A-Za-z][A-Za-z0-9-]*):\s*(.*)$/);
+    assert(field, `${path} frontmatter line is not "key: value": ${line}`);
+    const value = field[2].trim();
+    const quoted = /^"(.*)"$/.exec(value);
+    // An unquoted value holding ": " is not valid YAML, and the loader then drops every field.
+    assert(quoted || !value.includes(": "), `${path} frontmatter ${field[1]} holds ": "; reword it or put the value in double quotes`);
+    fields[field[1]] = quoted ? quoted[1] : value;
+  }
+  return { text, fields, body: match[2] };
+}
+
+/** Every tool the README's tables document, with the Type column beside it: "Read", "Write", "Write, destructive" and so on. */
+function documentedTools() {
+  const types = new Map();
+  for (const row of readText("README.md").matchAll(/^\|\s*`([a-z][a-z0-9_]*)`\s*\|\s*([^|]+?)\s*\|/gm)) types.set(row[1], row[2]);
+  return types;
+}
+
+check("Commands and agents have valid frontmatter", () => {
+  for (const path of commandFiles) {
+    const name = path.slice("commands/".length, -".md".length);
+    assert(KEBAB.test(name), `${path} must be named in lowercase kebab-case`);
+    const { fields, body } = component(path);
+    const description = fields.description ?? "";
+    assert(description.length >= 40, `${path} description is missing or too short to tell the commands apart`);
+    assert(description.length <= 1024, `${path} description is ${description.length} characters; the limit is 1024`);
+    const takesArguments = body.includes("$ARGUMENTS");
+    assert(!takesArguments || fields["argument-hint"], `${path} reads $ARGUMENTS but has no argument-hint`);
+    assert(takesArguments || !fields["argument-hint"], `${path} has an argument-hint but never reads $ARGUMENTS`);
+    assert(body.trim().length >= 200, `${path} has no workflow in its body`);
+  }
+  for (const path of agentFiles) {
+    const file = path.slice("agents/".length, -".md".length);
+    assert(KEBAB.test(file), `${path} must be named in lowercase kebab-case`);
+    const { fields, body } = component(path);
+    assert(fields.name === file, `${path} name "${fields.name}" must match its file name "${file}"`);
+    const description = fields.description ?? "";
+    assert(description.length >= 40, `${path} description is missing or too short to trigger reliably`);
+    assert(description.length <= 1024, `${path} description is ${description.length} characters; the limit is 1024`);
+    assert(body.trim().length >= 200, `${path} has no instructions in its body`);
+  }
+  return `${commandFiles.length} commands, ${agentFiles.length} agents`;
+});
+
+check("Commands, skills and agents name only documented tools", () => {
+  const types = documentedTools();
+  assert(types.size > 0, "README documents no tools");
+  const unknown = [];
+  let named = 0;
+  for (const path of [...commandFiles, ...skillFiles, ...agentFiles]) {
+    const text = readText(path);
+    // Every nirvani_ name wherever it stands, and every snake_case name set in code type.
+    const names = new Set([...text.matchAll(/\bnirvani_[a-z0-9_]*[a-z0-9]/g)].map((m) => m[0]));
+    for (const m of text.matchAll(/`([a-z]+_[a-z0-9_]+)`/g)) names.add(m[1]);
+    named += names.size;
+    for (const name of names) if (!types.has(name)) unknown.push(`${path}: ${name}`);
+  }
+  assert(unknown.length === 0, `not in the README's tool tables: ${unknown.join(", ")}`);
+  return `${named} tool references in ${commandFiles.length + skillFiles.length + agentFiles.length} files`;
+});
+
+check("Commands confirm before a write, and agents only read", () => {
+  const types = documentedTools();
+  const toolsIn = (text) => [...new Set([...text.matchAll(/\bnirvani_[a-z0-9_]*[a-z0-9]/g)].map((m) => m[0]))].filter((name) => types.has(name));
+  let writing = 0;
+  for (const path of commandFiles) {
+    const { body } = component(path);
+    const writes = toolsIn(body).filter((name) => types.get(name).startsWith("Write"));
+    if (writes.length === 0) continue;
+    writing += 1;
+    assert(/\bconfirm/i.test(body), `${path} names write tools (${writes.join(", ")}) but never says where it stops to confirm`);
+    const flagged = writes.filter((name) => /destructive|admin only/.test(types.get(name)));
+    assert(flagged.length === 0 || /\bdestructive\b/i.test(body), `${path} names destructive tools (${flagged.join(", ")}) without calling them destructive`);
+    const adminOnly = writes.filter((name) => types.get(name).includes("admin only"));
+    assert(adminOnly.length === 0 || /\badmin\b/i.test(body), `${path} names admin only tools (${adminOnly.join(", ")}) without saying so`);
+  }
+  for (const path of agentFiles) {
+    const { body } = component(path);
+    const writes = toolsIn(body).filter((name) => types.get(name).startsWith("Write"));
+    assert(writes.length === 0, `${path} is a read-only agent but names write tools: ${writes.join(", ")}`);
+    assert(/read-only/i.test(body), `${path} must state its read-only rule`);
+  }
+  return `${writing} of ${commandFiles.length} commands write and confirm, ${agentFiles.length} agents read only`;
+});
+
+check("README lists every command, skill and agent", () => {
+  const readme = readText("README.md");
+  assert(plugin, "plugin.json did not load");
+  const missing = [];
+  for (const path of commandFiles) {
+    const name = path.slice("commands/".length, -".md".length);
+    if (!new RegExp("`/" + plugin.name + ":" + name + "[` ]").test(readme)) missing.push(`/${plugin.name}:${name}`);
+  }
+  for (const path of skillFiles) {
+    const name = path.split("/")[1];
+    if (!readme.includes("`" + name + "`")) missing.push(name);
+  }
+  for (const path of agentFiles) {
+    const name = path.slice("agents/".length, -".md".length);
+    if (!readme.includes("`" + name + "`")) missing.push(name);
+  }
+  assert(missing.length === 0, `README does not list: ${missing.join(", ")}`);
+  return `${commandFiles.length} commands, ${skillFiles.length} skills, ${agentFiles.length} agents`;
+});
+
 check("Repository settings file is well formed", () => {
   const settings = readJson(".github/repository.json");
   assert(typeof settings.description === "string" && settings.description.length > 0 && settings.description.length <= 350, "description must be 1 to 350 characters");

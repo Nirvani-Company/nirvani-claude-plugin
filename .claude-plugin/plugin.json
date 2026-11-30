@@ -1,8 +1,8 @@
 {
   "name": "nirvani",
   "displayName": "Nirvani",
-  "version": "1.3.0",
-  "description": "Run your Nirvani workspace from Claude: find and update contacts, move deals through pipelines, book appointments, and send messages.",
+  "version": "1.4.0",
+  "description": "Run your whole customer operation in Nirvani from Claude: one-line commands for the morning brief, inbox, pipeline, cash, booking and invoices, with skills and read-only agents for contacts, deals, appointments, messages, billing, content, reports and automations.",
   "author": {
     "name": "Nirvani Company",
     "email": "support@nirvani.ai",
@@ -13,5 +13,5 @@
   "license": "MIT",
   "privacyPolicyUrl": "https://mcp.nirvani.ai/privacy",
   "icon": ".claude-plugin/icon.png",
-  "keywords": ["crm", "contacts", "pipeline", "appointments", "sms", "email", "nirvani"]
+  "keywords": ["crm", "contacts", "leads", "pipeline", "deals", "appointments", "inbox", "sms", "email", "invoices", "reports", "automations", "commands", "nirvani"]
 }

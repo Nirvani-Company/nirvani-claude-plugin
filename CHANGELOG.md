@@ -4,6 +4,22 @@ All notable changes to the Nirvani plugin for Claude are recorded here. The form
 
 Each release section is headed `## [x.y.z] - YYYY-MM-DD`. The newest release comes first and must match the `version` in `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`; CI enforces it.
 
+## [1.4.0] - 2026-11-30
+
+### Added
+
+- Fifteen slash commands that run the daily workflows end to end: `morning-brief`, `pipeline-review`, `cash`, `inbox`, `new-lead`, `after-call`, `book`, `no-shows`, `invoice`, `week-review`, `contact`, `clean-up`, `automations`, `content` and `setup-check`. Each one names the tools it calls, in order, and where it stops for your confirmation.
+- Seven topic skills that Claude loads by area: `nirvani-sales`, `nirvani-inbox`, `nirvani-scheduling`, `nirvani-billing`, `nirvani-marketing`, `nirvani-reports` and `nirvani-automations`. Each lists its tools, how to find the ids they take, the pitfalls, and worked examples.
+- Four read-only agents for heavier jobs: `nirvani-pipeline-analyst`, `nirvani-collections`, `nirvani-inbox-triage` and `nirvani-data-auditor`. They read and report; they send, change and delete nothing.
+- The README opens with what you can do in one line: the commands, the skills and the agents. It also gains a "Before you switch one on" checklist for automations.
+- Repository checks for the new parts: every command and agent has a description, every tool they name is in the README's tool tables, a command that names a write tool says where it confirms, and an agent names read tools only.
+
+### Changed
+
+- The `nirvani-workspace` skill is now the core skill. It keeps the rules that apply everywhere (find the id first, confirm before any change, writes that are sent once, do not disturb, error answers) and points to the topic skill for each area.
+- Every command, skill and agent carries the same safety rules: reads run freely, one confirmation per customer-facing send, nothing sent in a batch, drafts labelled as drafts, and each report quoted with its limits.
+- The listing description and keywords reflect the wider scope.
+
 ## [1.3.0] - 2026-11-30
 
 ### Added
@@ -45,6 +61,7 @@ First public release.
 - Marketplace manifest, so Claude Code installs the plugin straight from this repository.
 - Listing icon, privacy policy link, security policy, support routes and release automation.
 
+[1.4.0]: https://github.com/Nirvani-Company/nirvani-claude-plugin/releases/tag/nirvani--v1.4.0
 [1.3.0]: https://github.com/Nirvani-Company/nirvani-claude-plugin/releases/tag/nirvani--v1.3.0
 [1.2.0]: https://github.com/Nirvani-Company/nirvani-claude-plugin/releases/tag/nirvani--v1.2.0
 [1.1.0]: https://github.com/Nirvani-Company/nirvani-claude-plugin/releases/tag/nirvani--v1.1.0
