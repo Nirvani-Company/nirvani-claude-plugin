@@ -8,6 +8,6 @@
 ## Verification
 
 - [ ] CI is green: repository checks, white-label firewall, plugin validation (directory profile, strict) and live contract
-- [ ] Skill changes were tried in Claude Code against a real workspace
+- [ ] Skill, command and agent changes were tried in Claude Code against a real workspace
 
 ## Notes for the reviewer

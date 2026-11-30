@@ -6,10 +6,73 @@
 
 Run your Nirvani workspace from Claude in plain language. Find and update contacts, move deals through pipelines, check calendar availability and book appointments, read conversations, and send SMS or email to a contact. Create and send invoices and estimates, draft social and blog posts, ask for reports on cash, pipeline, lead sources, unanswered conversations and no-shows, and let a workspace admin switch on automations that follow up for you. Every action runs as you, inside the workspace you choose, with the permissions you grant at sign-in.
 
-This repository is the official Claude plugin for Nirvani. It connects Claude to the Nirvani remote MCP server at `https://mcp.nirvani.ai/mcp` and adds the `nirvani-workspace` skill, which teaches Claude how to work safely with your workspace data.
+This repository is the official Claude plugin for Nirvani. It connects Claude to the Nirvani remote MCP server at `https://mcp.nirvani.ai/mcp` and adds fifteen slash commands for the daily workflows, eight skills that teach Claude each area of the workspace, and four agents that only read, for heavier analysis. All of it is plain markdown: no code runs on your machine.
 
 [![CI](https://github.com/Nirvani-Company/nirvani-claude-plugin/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Nirvani-Company/nirvani-claude-plugin/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-informational.svg)](LICENSE)
+
+## Run your day in one line
+
+Install the plugin and these work straight away. Reads run freely. Anything that sends a message, sends an invoice, records a payment, deletes, publishes or changes an automation is shown to you as a draft or a plan first, and runs only after you say yes to that specific item.
+
+### Commands
+
+In Claude Code, type the command. Everywhere else, ask for the same thing in plain words and the skills take over.
+
+| Command | What you get |
+| --- | --- |
+| `/nirvani:morning-brief` | Today in one screen: appointments, tasks due and overdue, conversations waiting on you, new contacts by source since yesterday, the open pipeline by stage with deals won and lost since yesterday, overdue invoices. Reads only. |
+| `/nirvani:pipeline-review` | The pipeline report plus the oldest open deals, with a suggested next action per stalled deal. Offers follow-up tasks, created after you confirm. |
+| `/nirvani:cash` | What you are owed, overdue invoices by age, and what the invoice chaser did. Offers to draft reminders or record a payment, after you confirm. |
+| `/nirvani:inbox` | Conversations waiting on you, longest wait first, with a drafted reply per thread. Sends only the ones you approve, one at a time. |
+| `/nirvani:new-lead <details>` | Duplicate check, contact created or updated, deal opened in the right stage, follow-up task added, free appointment slots offered. |
+| `/nirvani:after-call <contact> <what happened>` | Note logged, tasks completed or created, deal stage moved, follow-up message drafted for your approval. |
+| `/nirvani:book <contact> <when>` | Free slots found, two or three proposed, the one you choose booked. |
+| `/nirvani:no-shows` | The no-show report and the 10 most recent missed appointments with their contacts, with a drafted rebooking message per person for your approval. |
+| `/nirvani:invoice <contact or deal>` | A draft invoice from the deal or your line items, totals shown, sent only on a clear yes. |
+| `/nirvani:week-review` | The last 7 days: deals won and lost with win rate, cash collected, lead sources, no-show rate, tasks completed and slipped. Ends with three specific things to do next week. Reads only. |
+| `/nirvani:contact <name, email or phone>` | A 360 view of one person: profile, do not disturb, deals, appointments, tasks, notes, recent messages, invoices. Reads only. |
+| `/nirvani:clean-up` | A data hygiene audit: likely duplicate contacts, contacts with no email and no phone, deals with no value or owner, long overdue tasks, past appointments never marked. Audits first, then fixes one group at a time on your yes. |
+| `/nirvani:automations` | All seven automations in one table, and a guided switch-on for a workspace admin that walks the checks, shows the preview (for the invoice chaser, how many overdue invoices get a reminder at the next run), and uses your own message text. |
+| `/nirvani:content <topic>` | A social post and a blog post drafted from your brief and saved as drafts. Never publishes, never schedules. |
+| `/nirvani:setup-check` | Who you are connected as, which areas the workspace has not granted, your calendars, pipelines, team, phone numbers and custom fields, and what is missing. Reads only. |
+
+### Skills
+
+Claude loads these by topic, so it knows the tools, the lookups and the pitfalls of the area you are working in.
+
+| Skill | Covers |
+| --- | --- |
+| `nirvani-workspace` | The core rules: find the id first, confirm before any change, writes that are sent once, do not disturb, error answers. |
+| `nirvani-sales` | Contacts, deals, tasks, businesses and followers. |
+| `nirvani-inbox` | Conversations, sending, do not disturb, scheduled messages, call recordings and transcripts. |
+| `nirvani-scheduling` | Calendars, free slots, booking, blocked time, appointment notes and no-shows. |
+| `nirvani-billing` | Invoices, estimates, recurring invoices, payments, products, coupons and documents. |
+| `nirvani-marketing` | Social posts, blog posts, media, trigger links, funnels, surveys, forms and email campaigns. |
+| `nirvani-reports` | The five reports: what each number means and its stated limits. |
+| `nirvani-automations` | The seven automations: what each does, its safeguards, and the status-then-settings flow. |
+
+### Agents
+
+Four agents that only read, for heavier jobs. Each reads, analyses and reports back, and what it recommends you approve in the main conversation. Each agent is instructed to call read tools only, and the repository checks fail if an agent file names a write tool. That is an instruction backed by a check, not a technical lock: your connection's own permissions still decide what can be written, and a connection signed in with read access only cannot change anything.
+
+| Agent | What it returns |
+| --- | --- |
+| `nirvani-pipeline-analyst` | Deal and revenue analysis: where deals stall, which to act on, and what the numbers do and do not support. |
+| `nirvani-collections` | A prioritised collections list with a drafted reminder per customer. Drafts only. |
+| `nirvani-inbox-triage` | Waiting conversations ranked by urgency, with a drafted reply for each. Drafts only. |
+| `nirvani-data-auditor` | A data hygiene audit with a scorecard, findings by group and recommended fixes. Recommends only. |
+
+### How it stays safe
+
+- One confirmation per customer-facing send. Nothing is sent in a batch.
+- Do not disturb is checked before a message is drafted, and a channel that is off stays off.
+- A send or a new task is attempted once. When Nirvani does not confirm it, Claude checks before trying again, so nothing goes out twice.
+- Drafts are labelled drafts. Claude does not make up customer details, amounts or message text and present them as yours.
+- Tools that are destructive or for a workspace admin only are named as such before they are used.
+- When a change you confirm can set off an automation that reaches a customer (a new contact with speed to lead on, a deal marked won with won deal invoicing on, an appointment marked showed or no-show), Claude says so in the plan before you say yes.
+- When your workspace has not granted an area, Claude says so and carries on with the rest.
+- Every report number comes with its limit. "Waiting" means the newest message is from the contact, not that nobody replied.
 
 ## Install
 
@@ -62,7 +125,7 @@ Sign-in uses OAuth 2.1 with PKCE (S256). Claude receives a scoped access token o
 - "Who has been waiting longest for a reply?"
 - "What would the invoice chaser do if I switched it on?"
 
-Before any change, Claude states exactly what will change and asks you to confirm. After a change, it reports the record id.
+Before any change, Claude states exactly what will change and asks you to confirm. After a change, it reports the record id. For the workflows you run every day, use the [commands](#commands) above.
 
 ## Tools
 
@@ -261,7 +324,8 @@ Five read-only summaries that any member can ask for: the cash report, and four 
 
 Seven automations run in the background once a workspace admin switches them on. Each has a status tool that any member can call and a settings tool that only a workspace admin can use.
 
-- **Every one is off until a workspace admin switches it on.** Each starts from that moment: nothing that happened earlier is picked up.
+- **Every one is off until a workspace admin switches it on.**
+- **Six start from that moment; the invoice chaser does not.** The invoice chaser acts on invoices that are already overdue, so switching it on sends reminders for the existing overdue backlog from its first run. The other six pick up nothing that happened earlier: won deal invoicing invoices only deals won after it is switched on, and a deal already won is never invoiced.
 - **Check first.** The status tool shows what the automation would do next, and what it skips and why, whether it is on or off. An admin can read it before switching anything on.
 - **Two only make a task.** The stalled deal nudge and failed payment recovery make a follow-up task for a team member and send nothing to the customer.
 - **Two work with invoices.** The invoice chaser re-sends an invoice the customer already received. Won deal invoicing makes each invoice as a draft, or sends it when the admin chooses that.
@@ -273,6 +337,17 @@ Seven automations run in the background once a workspace admin switches them on.
   - Each one is capped per day, with a lower cap on the first day.
   - Anyone who replies STOP gets no more automated messages once the reply has been seen.
   - Each message goes out once and is never repeated. Telling people in the text how to opt out, and writing only to people the business may contact, stay the business's responsibility.
+
+### Before you switch one on
+
+A workspace admin goes through these before switching any automation on. The `/nirvani:automations` command walks them one by one.
+
+1. **Read the status tool.** It shows exactly what the automation would act on next, and what it would skip and why. If that list looks wrong, stop.
+2. **Know when it starts.** Six start from the moment you switch them on and pick up nothing earlier. The invoice chaser is the exception: it reminds for invoices that are already overdue. Its status tool says how many get a reminder at the next run; agree to that number before switching it on.
+3. **Know who it reaches.** Two only make tasks for your team. Two work with invoices that reach customers. Three send messages to customers.
+4. **For the three that message customers, bring your own text.** You write the subject and the message; Claude does not write it and switch the automation on in the same step. Once your text is read back, Claude asks you to state that your business may email these people and that the text says how to opt out. For text messages it asks two more things: that you hold each customer's agreement to receive texts, and that you have a registered sending number.
+5. **Tell the team.** Someone handles the replies or the tasks it produces.
+6. **Confirm the exact settings.** Claude reads every setting back, with the full message text, and switches on one automation per yes.
 
 | Automation | What it does when on |
 | --- | --- |
@@ -326,7 +401,7 @@ Every tool carries MCP annotations (`readOnlyHint`, `destructiveHint`), so Claud
 
 ## Data and security
 
-- **No local code.** The plugin contains a server reference and a skill. It installs nothing on your machine and runs no scripts.
+- **No local code.** The plugin contains a server reference plus skills, commands and agents written as plain markdown. It has no hooks, installs nothing on your machine and runs no scripts.
 - **One destination.** The plugin talks only to `mcp.nirvani.ai`. That server reads and writes records in your Nirvani workspace when you ask Claude to, and nothing else.
 - **Scoped access.** Each connection is limited to one workspace and to the permissions you granted. A read-only connection cannot change data.
 - **Revocable.** Remove the connector in Claude, or ask your Nirvani admin to remove your access, and the connection stops working at once.

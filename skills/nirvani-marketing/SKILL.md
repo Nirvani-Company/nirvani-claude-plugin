@@ -1,0 +1,77 @@
+---
+name: nirvani-marketing
+description: Use when the user drafts or reviews marketing content in their Nirvani workspace. Covers social posts and connected social accounts, blog posts and blog sites, the media library, trigger links, funnels and websites, surveys and forms with their submissions, and email campaigns. Posts are saved as drafts unless the user asks to publish in so many words. Load nirvani-workspace first for the shared safety rules.
+---
+
+# Marketing in Nirvani: content and lead capture
+
+The shared rules are in the nirvani-workspace skill. This skill adds what is specific to content and lead capture. The rule that matters most here: **a published post is public, and no tool takes it down again.**
+
+## Tools in this area
+
+| Job | Read | Write |
+| --- | --- | --- |
+| Social | `nirvani_social_accounts_list`, `nirvani_social_posts_list` | `nirvani_social_post_create` (destructive) |
+| Blog | `nirvani_blog_sites_list`, `nirvani_blog_posts_list` | `nirvani_blog_post_create` (destructive) |
+| Media | `nirvani_media_list` | `nirvani_media_upload` |
+| Trigger links | `nirvani_trigger_links_list` | `nirvani_trigger_link_create` |
+| Funnels and websites | `nirvani_funnels_list`, `nirvani_funnel_pages_list` | none |
+| Forms | `nirvani_forms_list`, `nirvani_form_submissions_list` | none |
+| Surveys | `nirvani_surveys_list`, `nirvani_survey_submissions_list` | none |
+| Email campaigns | `nirvani_email_campaigns_list` | none |
+| Where leads come from | `nirvani_lead_source_report` | none |
+
+## Id lookup chain
+
+1. Social account ids: `nirvani_social_accounts_list`. It also says when a connection has expired; an expired account must be connected again in the workspace before a post can go out on it.
+2. Blog site id: `nirvani_blog_sites_list`. A blog site is made in the workspace; no tool creates one.
+3. Funnel or website id: `nirvani_funnels_list`, then `nirvani_funnel_pages_list` for its pages.
+4. Form id: `nirvani_forms_list`. Survey id: `nirvani_surveys_list`. Submissions carry the submitter's contact id.
+5. Media folder id: `nirvani_media_list` with type "folder".
+6. The workspace's own links and merge fields: `nirvani_custom_values_list`.
+
+## Drafts first
+
+- `nirvani_social_post_create` with text only saves a draft. A draft is saved without accounts; they are picked when it is published in the workspace.
+- `nirvani_blog_post_create` with blogId, title and html saves a draft.
+- Show the full text labelled DRAFT and ask the user to confirm before saving. Saving is a single attempt: after an unconfirmed answer, check `nirvani_social_posts_list` or `nirvani_blog_posts_list` before trying again.
+
+## Publishing or scheduling
+
+Only when the user asks for it in so many words, for that post.
+
+1. Read the full text back, with the accounts it goes out on and the time.
+2. Say that a published post is public at once and cannot be recalled with these tools.
+3. Get a clear yes, then call the create tool with publishNow, or for a social post with scheduleAt (at least 5 minutes and at most a year ahead, with an offset). Scheduling and publishing a social post need accountIds.
+
+One post per confirmation. Never publish a set of posts on one yes.
+
+## Gotchas
+
+- **One text for every account.** A social post is shared by every account named, so its text must fit the account with the tightest limit. Some accounts need a picture or a video.
+- **Blog content is HTML.** Scripts, embedded frames and inline handlers are refused. The address ending must not repeat another post's; it is made from the title when left out.
+- **Media.** `nirvani_media_upload` takes a public https link, or the file's own bytes up to 2.5 MB. A linked file stays where it is, so it breaks if the link dies. No tool removes a media file.
+- **Trigger links** can start an automation when clicked. No tool removes one, and a name already in use is refused. Confirm the name and the address first.
+- **Submissions are personal data.** Show form and survey answers to the person asking and keep them nowhere else. Survey submissions cover a recent window by default; pass a start date to go further back.
+- **Email campaigns are read only here.** `nirvani_email_campaigns_list` lists bulk email sends and their status. No tool here sends a campaign, and `nirvani_message_send` is for one conversation at a time, not for marketing to many contacts.
+- **Facts.** Never invent prices, results, quotes or dates for a post. Use what the user gave and the workspace's own links.
+- **Areas.** Marketing and forms need the workspace to allow them on its connection. When a tool says the area is not granted, say so, show the draft in the chat, and carry on.
+
+## Worked examples
+
+**"Draft a post about our new Saturday hours."**
+1. `nirvani_social_accounts_list` to see what is connected.
+2. Write the post, show it labelled DRAFT.
+3. After the user confirms: `nirvani_social_post_create` with the text only. Report the draft id and say it is in the social planner as a draft with no accounts picked.
+
+**"Who filled in the consultation form this week?"**
+1. `nirvani_forms_list` for the form id.
+2. `nirvani_form_submissions_list` with the formId and the week's start and end dates.
+3. Show name, date and the key answers. Offer the new lead command for anyone who is not yet a deal.
+
+**"Publish the Saturday hours post on our two accounts now."**
+1. `nirvani_social_accounts_list` for the two account ids; check neither has expired.
+2. Read the text back in full and say: "Publish this now on these two accounts? It is public at once and cannot be recalled from here."
+3. After a clear yes: `nirvani_social_post_create` with text, accountIds and publishNow true.
+
+For a brief turned into a social draft and a blog draft in one go, use the content command.
