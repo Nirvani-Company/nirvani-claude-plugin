@@ -85,4 +85,4 @@ Writing tips: a text message is plain and short, and names the business when the
 2. `nirvani_call_recording_get` to see whether it was recorded; `nirvani_call_transcript_get` for the transcript.
 3. Summarize what was asked and what was agreed. If there is no transcript, say so.
 
-To work through everyone who is waiting, use the inbox command.
+To work through everyone who is waiting, use the inbox command. For reviews and comments that arrived as conversations, use the review-replies command: a reply cannot be posted to a review site from here, so it drafts each reply for the user to post from the workspace. For past customers who have gone quiet, use the win-back command.

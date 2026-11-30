@@ -335,24 +335,63 @@ check("Commands keep their hard limits", () => {
   const types = documentedTools();
   const content = "commands/content.md";
   if (commandFiles.includes(content)) {
-    readText(content).split("\n").forEach((line, index) => {
+    const text = readText(content);
+    text.split("\n").forEach((line, index) => {
       for (const option of ["publishNow", "scheduleAt"]) {
-        assert(!line.includes(option) || /do not pass/i.test(line), `${content}:${index + 1} names ${option} outside a "do not pass" sentence; this command saves drafts only`);
+        assert(!line.includes(option) || /do not pass/i.test(line), `${content}:${index + 1} names ${option} outside a "do not pass" sentence; this command never publishes and never schedules a social post`);
       }
     });
+    // A blog post is scheduled with its own tool, only when asked. The social post never is.
+    assert(text.includes("The social post is never scheduled here"), `${content} must say that the social post is never scheduled here`);
+    assert(/A yes to saving drafts is not a yes to scheduling/.test(text), `${content} must say that a yes to saving drafts is not a yes to scheduling`);
   }
-  const invoice = "commands/invoice.md";
-  if (commandFiles.includes(invoice)) {
-    // The invoice tools whose README row says they create and send in one step.
-    const readme = readText("README.md");
-    const rowOf = (name) => readme.match(new RegExp("^\\|\\s*`" + name + "`.*$", "m"))?.[0] ?? "";
-    const sendOnCreate = [...types.keys()].filter((name) => name.includes("invoice") && /send it .*in one step/.test(rowOf(name)));
-    assert(sendOnCreate.length > 0, "README no longer marks a tool that creates and sends an invoice in one step; update this check");
-    const text = readText(invoice);
+
+  // The invoice tools whose README row says they create and send in one step. Commands that bill go draft, review, send.
+  const readme = readText("README.md");
+  const rowOf = (name) => readme.match(new RegExp("^\\|\\s*`" + name + "`.*$", "m"))?.[0] ?? "";
+  const sendOnCreate = [...types.keys()].filter((name) => name.includes("invoice") && /send it .*in one step/.test(rowOf(name)));
+  assert(sendOnCreate.length > 0, "README no longer marks a tool that creates and sends an invoice in one step; update this check");
+  for (const path of ["commands/invoice.md", "commands/quote-to-cash.md", "commands/new-client.md"]) {
+    if (!commandFiles.includes(path)) continue;
+    const text = readText(path);
     const used = sendOnCreate.filter((name) => text.includes(name));
-    assert(used.length === 0, `${invoice} names ${used.join(", ")}, which creates and sends in one step; this command goes draft, review, send`);
+    assert(used.length === 0, `${path} names ${used.join(", ")}, which creates and sends in one step; this command goes draft, review, send`);
   }
-  return "content saves drafts only, invoice never creates and sends in one step";
+
+  const mustSay = {
+    "commands/quote-to-cash.md": ["One stage per confirmation", "Go draft, review, send, every time"],
+    "commands/win-back.md": ["The list is capped at 20 and the checks at 40", "Never batch-send", "enrolls nobody in a workflow or a campaign"],
+    "commands/new-client.md": ["A yes to one group is not a yes to the next", "Book only a slot that"],
+    "commands/review-replies.md": ["Never say a reply was posted", "They cannot be posted from here", "Never batch-send", "in exchange for changing or removing a review"],
+  };
+  for (const [path, sentences] of Object.entries(mustSay)) {
+    if (!commandFiles.includes(path)) continue;
+    const text = readText(path);
+    for (const sentence of sentences) assert(text.includes(sentence), `${path} lost a rule it must keep: "${sentence}"`);
+  }
+
+  // No tool posts a reply on a review site, so the command must never say one was posted from here.
+  const reviews = "commands/review-replies.md";
+  if (commandFiles.includes(reviews)) {
+    readText(reviews).split("\n").forEach((line, index) => {
+      const claims = /\b(?:reply|replies|response|responses)\b[^.]*\b(?:was|were|is|are|has been|have been|gets?|will be) (?:posted|published)\b/i.test(line) || /\b(?:post|publish)(?:es|ed|ing)? (?:the|a|each|this|your) (?:reply|replies|response)s? (?:to|on) (?:the|a) (?:review|site)/i.test(line);
+      const allowed = /\bnever\b|\bcannot\b|in the workspace/i.test(line);
+      assert(!claims || allowed, `${reviews}:${index + 1} reads as if a reply is posted from here; no tool posts a reply on a review site`);
+    });
+    const { body } = component(reviews);
+    const writes = [...new Set([...body.matchAll(TOOL_NAME)].map((m) => m[0]))].filter((name) => types.get(name)?.startsWith("Write"));
+    const allowedWrites = ["nirvani_message_send", "nirvani_conversation_update"];
+    const extra = writes.filter((name) => !allowedWrites.includes(name));
+    assert(extra.length === 0, `${reviews} names ${extra.join(", ")}; it may only send a private message and mark a conversation read`);
+  }
+
+  // Commands that must stay read-only keep the words the read-only check keys on.
+  for (const name of ["morning-brief", "week-review", "contact", "setup-check", "owner-report", "deal-desk", "end-of-day"]) {
+    const path = `commands/${name}.md`;
+    if (!commandFiles.includes(path)) continue;
+    assert(/\breads only\b/i.test(component(path).fields.description ?? ""), `${path} must be described as "Reads only", so the check that it names no write tool applies`);
+  }
+  return "content never publishes and schedules only a blog post, billing commands never create and send in one step, review replies are never posted from here, seven commands stay read-only";
 });
 
 check("README counts of commands, skills and agents match the files", () => {

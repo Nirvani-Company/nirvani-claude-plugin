@@ -14,7 +14,7 @@ The shared rules are in the nirvani-workspace skill. This skill adds what is spe
 | Invoices | `nirvani_invoices_list`, `nirvani_invoice_get` | `nirvani_invoice_create` (draft), `nirvani_invoice_update` (draft only), `nirvani_invoice_send`, `nirvani_invoice_text2pay`, `nirvani_invoice_record_payment`, `nirvani_invoice_void` |
 | Estimates | `nirvani_estimates_list` | `nirvani_estimate_create` (draft), `nirvani_estimate_send`, `nirvani_estimate_to_invoice` |
 | Recurring invoices | `nirvani_invoice_schedules_list`, `nirvani_invoice_schedule_get` | `nirvani_invoice_schedule_create` (draft), `nirvani_invoice_schedule_start`, `nirvani_invoice_schedule_cancel` |
-| Money received | `nirvani_payments_list`, `nirvani_subscriptions_list`, `nirvani_subscription_get`, `nirvani_orders_list`, `nirvani_order_get`, `nirvani_cash_report` | none |
+| Money received | `nirvani_payments_list`, `nirvani_subscriptions_list`, `nirvani_subscription_get`, `nirvani_orders_list`, `nirvani_order_get`, `nirvani_cash_report`, `nirvani_revenue_report` | none |
 | Products and coupons | `nirvani_products_list`, `nirvani_product_get`, `nirvani_coupons_list` | `nirvani_product_create`, `nirvani_product_update`, `nirvani_price_create`, `nirvani_coupon_create` |
 | Documents | `nirvani_documents_list`, `nirvani_document_templates_list` | `nirvani_document_send`, `nirvani_document_template_send` |
 
@@ -72,4 +72,4 @@ Every send, the payment record, the void, and starting or cancelling a recurring
 2. After the yes: `nirvani_invoice_schedule_create`. It is a draft and sends nothing.
 3. Ask separately: "Start it? From the 1st Harbor Physio is sent an invoice every month until it is cancelled." Only after that yes: `nirvani_invoice_schedule_start`.
 
-For a guided invoice use the invoice command; for what is owed and overdue use the cash command.
+For a guided invoice use the invoice command; for a quote that becomes an invoice and then a recorded payment, one stage per yes, use the quote-to-cash command; for what is owed and overdue use the cash command.

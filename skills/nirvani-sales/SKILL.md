@@ -64,4 +64,4 @@ The README marks which of these are destructive. Updates overwrite the fields yo
 2. `nirvani_tasks_search` with assignedTo, completed false and dueTo set to the end of the week.
 3. Show overdue first, then by day, with the contact for each.
 
-For a full pipeline review use the pipeline review command; for one person's full picture use the contact command.
+For a full pipeline review use the pipeline review command; for one person's full picture use the contact command; for everything about one deal before a call use the deal-desk command; to onboard a client with their business, deal, tasks and first appointment use the new-client command. `nirvani_deal_owner_report` gives the pipeline per owner and `nirvani_team_report` the work per team member; see nirvani-reports.
