@@ -8,6 +8,8 @@ Run your Nirvani workspace from Claude in plain language. Find and update contac
 
 This repository is the official Claude plugin for Nirvani. It connects Claude to the Nirvani remote MCP server at `https://mcp.nirvani.ai/mcp` and adds twenty-two slash commands for the daily workflows, eight skills that teach Claude each area of the workspace, and four agents that only read, for heavier analysis. All of it is plain markdown: no code runs on your machine.
 
+Not on Claude? The same repository carries packages for Gemini CLI, Codex, Cursor and VS Code, and the connector serves the same 22 workflows to any MCP client. See [Use with other AI clients](#use-with-other-ai-clients).
+
 [![CI](https://github.com/Nirvani-Company/nirvani-claude-plugin/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Nirvani-Company/nirvani-claude-plugin/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-informational.svg)](LICENSE)
 
@@ -103,6 +105,28 @@ The first time Claude calls a Nirvani tool, it opens the Nirvani sign-in page in
 ### Claude on the web, desktop and mobile
 
 Add Nirvani as a connector: open **Settings**, then **Connectors**, choose **Add custom connector**, and enter `https://mcp.nirvani.ai/mcp`. On Team and Enterprise plans an owner adds the connector once for the organization.
+
+## Use with other AI clients
+
+The Nirvani server at `https://mcp.nirvani.ai/mcp` works with any client that supports remote MCP. This repository also carries a package for four of them, so the same guidance reaches models that are not Claude. Each package is a server address plus text files; none runs code on your machine.
+
+Every package rests on the same two things. The **core rules** come from one file, [rules/nirvani-rules.md](rules/nirvani-rules.md), and each client's copy holds it word for word (the repository checks fail when one differs). The **22 workflows** come from the connector's `nirvani_playbook` tool, so no client needs this plugin's commands.
+
+| Client | What it installs | How to install | Verification status |
+| --- | --- | --- | --- |
+| Gemini CLI | An extension: the Nirvani server, the core rules as its context file (`GEMINI.md`), and 22 commands named like the Claude ones (`/nirvani:morning-brief` and so on) that each fetch the matching playbook. | `gemini extensions install https://github.com/Nirvani-Company/nirvani-claude-plugin`, then `/mcp auth nirvani` to sign in. | Format confirmed against the Gemini CLI documentation and source on 2026-11-30 (`gemini-extension.json`, `httpUrl`, `contextFileName`, TOML commands under `commands/`). Not installed or run by us. |
+| Codex | The Nirvani server entry for `~/.codex/config.toml`, and an `AGENTS.md` with the core rules to add to your own project. | [codex/README.md](codex/README.md) | Config keys and commands confirmed against the Codex source on 2026-11-30. Where Codex reads `AGENTS.md` from was not checked again. Not run by us. |
+| Cursor | The server entry for `.cursor/mcp.json`, and a rule file for `.cursor/rules`. | [clients/README.md](clients/README.md#cursor) | Unverified: built from a search summary of Cursor's documentation, which could not be reached. Not run by us. |
+| VS Code (GitHub Copilot) | The server entry for `.vscode/mcp.json`, and the core rules for your instructions file. | [clients/README.md](clients/README.md#vs-code-github-copilot) | Server entry confirmed against the VS Code documentation source on 2026-11-30. The instructions file location is unverified. Not run by us. |
+
+Notes on the layout:
+
+- **Gemini CLI reads this repository's root as the extension**, so `gemini-extension.json` and `GEMINI.md` sit at the root. Its commands are TOML files and Claude's are Markdown files in the same `commands/` folder. To keep them apart, the Gemini ones sit in `commands/nirvani/`: Gemini CLI reads only `.toml` files there and names each one after its folder, which gives the same `/nirvani:<name>` Claude Code uses. Claude Code reads only the `.md` files.
+- **Gemini CLI also loads `skills/` and, as a preview feature, `agents/` from an extension.** The files here were written for Claude and carry a name and a description, which is what Gemini CLI's loader asks for, but how they behave there was not tested. An agent loaded that way gets every tool of the session, so its read-only rule is an instruction, as it is in Claude.
+- **There is no `AGENTS.md` at the root on purpose.** Codex, Cursor and other agents read a root `AGENTS.md` as instructions for work on the repository they are opened in. This repository is something you install from, not a project you work in, so the rules are in `codex/AGENTS.md` for you to add to your own project.
+- **Editors get the `?toolsets=core` address** by default, because they limit how many tools a chat can use. See [Toolsets](#toolsets-fewer-tools-for-clients-with-a-cap).
+
+Any other client: add `https://mcp.nirvani.ai/mcp` as a remote MCP server, sign in, and ask for a workflow in plain words. The assistant finds `nirvani_playbook` on its own, and the server sends the core rule (confirm before any write) with its instructions.
 
 ## Before you connect
 
@@ -437,7 +461,7 @@ Every tool carries MCP annotations (`readOnlyHint`, `destructiveHint`), so Claud
 
 ## Data and security
 
-- **No local code.** The plugin contains a server reference plus skills, commands and agents written as plain markdown. It has no hooks, installs nothing on your machine and runs no scripts.
+- **No local code.** The plugin contains a server reference plus skills, commands and agents written as plain markdown. It has no hooks, installs nothing on your machine and runs no scripts. The packages for other AI clients are the same: a server address and text files. The files in `scripts/` are repository checks that run in CI, not on your machine.
 - **One destination.** The plugin talks only to `mcp.nirvani.ai`. That server reads and writes records in your Nirvani workspace when you ask Claude to, and nothing else.
 - **Scoped access.** Each connection is limited to one workspace and to the permissions you granted. A read-only connection cannot change data.
 - **Revocable.** Remove the connector in Claude, or ask your Nirvani admin to remove your access, and the connection stops working at once.
