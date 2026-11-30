@@ -4,6 +4,21 @@ All notable changes to the Nirvani plugin for Claude are recorded here. The form
 
 Each release section is headed `## [x.y.z] - YYYY-MM-DD`. The newest release comes first and must match the `version` in `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`; CI enforces it.
 
+## [1.3.0] - 2026-11-30
+
+### Added
+
+- One hundred and two more tools, 149 in all: 75 read and 74 write. New areas are estimates, recurring invoices, subscriptions, orders, products and prices, coupons, documents, workspace-wide task search, followers, do not disturb, businesses and custom objects, call recordings and transcripts, email templates, blocked time, appointment notes, social posts, blog posts, media, trigger links, funnels, surveys, email campaigns, phone numbers, tags and custom fields.
+- Five reports: cash, pipeline, lead sources, unanswered conversations and no-shows.
+- Seven automations, each off until a workspace admin switches it on: invoice chaser, won deal invoicing, stalled deal nudge, failed payment recovery, no-show recovery, review request and speed to lead. Each has a status tool that shows what it would do before it is switched on.
+- The README groups the tools by area and marks each write tool that is destructive or for a workspace admin only.
+- The `nirvani-workspace` skill covers the new areas: do not disturb settings, drafts by default for social and blog posts, admin only tools, reports, and what an admin checks before switching an automation on.
+
+### Changed
+
+- The README states what can now be removed and by whom. Any member with write access: a note or a task on a contact, a note on an appointment, an invoice draft that was never sent. A workspace admin only: a contact, a deal, a tag, an appointment or blocked time. No tool charges a card.
+- Sending a message and creating a task are attempted once. The skill checks the conversation or the contact's tasks before trying again when Nirvani did not confirm the first attempt.
+
 ## [1.2.0] - 2026-11-29
 
 ### Added
@@ -30,6 +45,7 @@ First public release.
 - Marketplace manifest, so Claude Code installs the plugin straight from this repository.
 - Listing icon, privacy policy link, security policy, support routes and release automation.
 
+[1.3.0]: https://github.com/Nirvani-Company/nirvani-claude-plugin/releases/tag/nirvani--v1.3.0
 [1.2.0]: https://github.com/Nirvani-Company/nirvani-claude-plugin/releases/tag/nirvani--v1.2.0
 [1.1.0]: https://github.com/Nirvani-Company/nirvani-claude-plugin/releases/tag/nirvani--v1.1.0
 [1.0.0]: https://github.com/Nirvani-Company/nirvani-claude-plugin/releases/tag/nirvani--v1.0.0

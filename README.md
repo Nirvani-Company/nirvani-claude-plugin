@@ -4,7 +4,7 @@
 
 # Nirvani for Claude
 
-Run your Nirvani workspace from Claude in plain language. Find and update contacts, move deals through pipelines, check calendar availability and book appointments, read conversations, and send SMS or email to a contact. Every action runs as you, inside the workspace you choose, with the permissions you grant at sign-in.
+Run your Nirvani workspace from Claude in plain language. Find and update contacts, move deals through pipelines, check calendar availability and book appointments, read conversations, and send SMS or email to a contact. Create and send invoices and estimates, draft social and blog posts, ask for reports on cash, pipeline, lead sources, unanswered conversations and no-shows, and let a workspace admin switch on automations that follow up for you. Every action runs as you, inside the workspace you choose, with the permissions you grant at sign-in.
 
 This repository is the official Claude plugin for Nirvani. It connects Claude to the Nirvani remote MCP server at `https://mcp.nirvani.ai/mcp` and adds the `nirvani-workspace` skill, which teaches Claude how to work safely with your workspace data.
 
@@ -46,8 +46,8 @@ Your email must belong to a Nirvani workspace that is enabled for Claude. Your N
 
 | Permission | Scope | What it allows |
 | --- | --- | --- |
-| Read | `nirvani:read` | Search and read contacts, deals, pipelines, calendars, appointments and conversations. |
-| Write | `nirvani:write` | Create and change contacts and deals, book appointments, and send messages. |
+| Read | `nirvani:read` | Search and read contacts, deals, tasks, calendars, appointments, conversations, invoices, payments, products, documents, marketing content and workspace setup, and run the reports and automation status checks. |
+| Write | `nirvani:write` | Create and change contacts, deals, tasks and appointments, send messages, invoices, estimates and documents, create posts and other content, and remove the records listed under [Tools](#tools). Some writes are for a workspace admin only. |
 
 Sign-in uses OAuth 2.1 with PKCE (S256). Claude receives a scoped access token only: never your sign-in code, and never your workspace's platform credentials.
 
@@ -58,71 +58,269 @@ Sign-in uses OAuth 2.1 with PKCE (S256). Claude receives a scoped access token o
 - "What times are free on the consultation calendar next Tuesday? Book Sam Lee at the first one."
 - "Read my last conversation with Jordan and draft a reply."
 - "Add the tag `vip` to everyone I talked about above."
+- "Draft an invoice for Lakeside Dental for the onboarding package, due in 14 days, and show it to me before it goes out."
+- "Who has been waiting longest for a reply?"
+- "What would the invoice chaser do if I switched it on?"
 
 Before any change, Claude states exactly what will change and asks you to confirm. After a change, it reports the record id.
 
 ## Tools
 
-The connector exposes 47 tools: 27 read tools that never change data, and 20 write tools that change customer records, send real messages, or bill customers.
+The connector exposes 149 tools: 75 read tools that never change data, and 74 write tools that change customer records, send real messages, or bill customers.
 
-### Read
+The tables below group the tools by area. The **Type** column says what each tool is:
 
-| Tool | What it does |
+- **Read**: never changes data.
+- **Write**: creates or changes something.
+- **destructive**: the write overwrites or removes something, switches something on that keeps acting, or sends something that cannot be recalled. 51 of the 74 write tools carry this mark.
+- **admin only**: only a workspace admin can run it. Any other member is refused before anything changes. 13 write tools carry this mark. `nirvani_whoami` shows your role.
+
+### Workspace and contacts
+
+| Tool | Type | What it does |
+| --- | --- | --- |
+| `nirvani_whoami` | Read | Show which Nirvani workspace and user this connection acts as, and what it is allowed to do. |
+| `nirvani_contacts_search` | Read | Find contacts by name, email, phone, or company. |
+| `nirvani_contact_get` | Read | Read one contact's full profile by contact id. |
+| `nirvani_contact_find_duplicate` | Read | Check whether a contact with this email or phone already exists, before creating one. |
+| `nirvani_contact_notes_list` | Read | Read the notes on one contact's timeline, newest first. |
+| `nirvani_users_list` | Read | List the workspace's team members with their user ids, names, emails, and roles. |
+| `nirvani_businesses_list` | Read | List the businesses (companies) the workspace keeps on record, with their ids, contact details, and addresses. |
+| `nirvani_business_get` | Read | Read one business by id: its name, phone, email, website, and address. |
+| `nirvani_object_schemas_list` | Read | List the kinds of records the workspace keeps, such as businesses and its own custom objects, with the key each one goes by. With a key, shows that one object's fields. |
+| `nirvani_object_records_search` | Read | Find records of one object, such as businesses or a custom object, by text in its searchable fields. |
+| `nirvani_object_record_get` | Read | Read one record of an object by id, with its field values, owners, and followers. |
+| `nirvani_workflows_list` | Read | List the workspace's automation workflows with their ids and whether they are published. |
+| `nirvani_campaigns_list` | Read | List the workspace's campaigns with their ids. Campaigns are the older kind of automation; most workspaces automate with workflows instead. |
+| `nirvani_contact_create` | Write | Create a new contact. |
+| `nirvani_contact_update` | Write, destructive | Change fields on an existing contact. Overwrites the fields you pass. |
+| `nirvani_contact_add_tags` | Write | Add one or more tags to a contact. |
+| `nirvani_contact_remove_tags` | Write, destructive | Remove one or more tags from a contact. Other tags stay as they are. |
+| `nirvani_contacts_bulk_tag` | Write, destructive | Add tags to, or remove tags from, up to 100 contacts in one step. Tags can start or stop automations that are keyed on them. |
+| `nirvani_contact_add_note` | Write | Add a plain text note to a contact's timeline. |
+| `nirvani_contact_note_update` | Write, destructive | Replace the text of an existing note on a contact's timeline. |
+| `nirvani_contact_note_delete` | Write, destructive | Delete one note from a contact's timeline. The note cannot be restored. |
+| `nirvani_contact_dnd_update` | Write, destructive | Switch do not disturb on or off for a contact, channel by channel, such as calls, email and text. On stops outbound messages on that channel. |
+| `nirvani_contact_followers_add` | Write | Add team members as followers of a contact, so they are kept up to date on it. |
+| `nirvani_contact_followers_remove` | Write, destructive | Take team members off a contact's followers. Other followers stay as they are. |
+| `nirvani_contact_workflow_add` | Write, destructive | Enroll a contact in an automation workflow. The workflow then runs its steps, which can message the contact. |
+| `nirvani_contact_workflow_remove` | Write, destructive | Take a contact out of an automation workflow so its remaining steps do not run for them. |
+| `nirvani_contact_campaign_add` | Write, destructive | Add a contact to a campaign. The campaign then runs its steps, which can message the contact. |
+| `nirvani_contact_campaign_remove` | Write, destructive | Take a contact out of a campaign so its remaining steps do not run for them. |
+| `nirvani_contact_delete` | Write, destructive, admin only | Delete a contact. The contact is gone for good and cannot be restored. |
+| `nirvani_business_create` | Write | Create a business (company) record in the workspace, with its contact details and address. |
+| `nirvani_business_update` | Write, destructive | Change a business's name, contact details, or address. Overwrites the fields you pass. |
+| `nirvani_object_record_create` | Write | Create a record of an object, such as a business or one of the workspace's custom objects, from its field values. |
+| `nirvani_object_record_update` | Write, destructive | Change field values on an existing record of an object. Overwrites the values you pass. |
+
+### Deals and tasks
+
+| Tool | Type | What it does |
+| --- | --- | --- |
+| `nirvani_pipelines_list` | Read | List sales pipelines and their stages with ids. |
+| `nirvani_opportunities_search` | Read | Find deals by name, pipeline, stage, status, or contact. |
+| `nirvani_opportunity_get` | Read | Read one deal by opportunity id: its stage, status, value, owner, and contact. |
+| `nirvani_contact_tasks_list` | Read | List the follow-up tasks on one contact, open tasks first. |
+| `nirvani_tasks_search` | Read | Find follow-up tasks across the whole workspace by owner, contact, open or done, title text, or due date. |
+| `nirvani_opportunity_create` | Write | Create a deal for a contact in a pipeline stage. |
+| `nirvani_opportunity_update` | Write, destructive | Move a deal to another stage, change its status, value, name, or owner. |
+| `nirvani_opportunity_upsert` | Write, destructive | Create a deal for a contact in a pipeline, or update the deal the contact already has in that pipeline, in one step. An existing deal is overwritten with the fields passed. |
+| `nirvani_opportunity_followers_add` | Write | Add team members as followers of a deal, so they are kept up to date on it. |
+| `nirvani_opportunity_followers_remove` | Write, destructive | Take team members off a deal's followers. Other followers stay as they are. |
+| `nirvani_opportunity_delete` | Write, destructive, admin only | Delete a deal. The deal is gone for good and cannot be restored. |
+| `nirvani_contact_task_create` | Write | Create a follow-up task on a contact with a due date, optionally assigned to a team member. |
+| `nirvani_contact_task_complete` | Write | Mark a contact's task as done, or reopen it. |
+| `nirvani_contact_task_update` | Write, destructive | Change a contact's task: its title, details, due date, or the team member who owns it. |
+| `nirvani_contact_task_delete` | Write, destructive | Delete one follow-up task from a contact. The task cannot be restored. |
+
+### Conversations
+
+| Tool | Type | What it does |
+| --- | --- | --- |
+| `nirvani_conversations_search` | Read | Find message threads, optionally for one contact or by text. |
+| `nirvani_conversation_messages` | Read | Read the recent messages in one conversation. |
+| `nirvani_call_recording_get` | Read | Check whether a call in a conversation has a recording, with the recording's format and size. The audio itself is not returned. |
+| `nirvani_call_transcript_get` | Read | Read the transcript of a recorded call sentence by sentence, with the time and audio channel of each sentence. |
+| `nirvani_email_templates_list` | Read | List the workspace's email templates and template folders with their ids. |
+| `nirvani_message_send` | Write, destructive | Send an SMS or email to a contact from the workspace. The message is delivered to the contact and cannot be recalled. It is sent once and never repeated automatically. |
+| `nirvani_message_schedule_cancel` | Write, destructive | Cancel a text or an email that is scheduled to go out later, so it is not sent. The cancel cannot be undone. |
+| `nirvani_conversation_update` | Write | Mark a conversation read or unread, or add or remove its star. Nothing else about the conversation changes. |
+| `nirvani_inbound_message_add` | Write, destructive | Put a message or call that a contact sent on record in their conversation, such as one that arrived outside Nirvani. Nothing is sent to the contact. The entry cannot be removed, and automations that run when a customer replies may start. |
+
+### Calendars and appointments
+
+| Tool | Type | What it does |
+| --- | --- | --- |
+| `nirvani_calendars_list` | Read | List booking calendars in the workspace with ids. |
+| `nirvani_calendar_groups_list` | Read | List the workspace's calendar groups with their ids. |
+| `nirvani_calendar_events_list` | Read | List appointments in a date range, optionally for one calendar or user. |
+| `nirvani_calendar_free_slots` | Read | List open booking slots for a calendar between two dates. |
+| `nirvani_appointment_get` | Read | Read one appointment by id: its time, status, calendar, owner, and notes. |
+| `nirvani_contact_appointments_list` | Read | List every appointment one contact has had or has booked, newest first. |
+| `nirvani_appointment_notes_list` | Read | Read the notes on one appointment, with who wrote each and when. |
+| `nirvani_blocked_slots_list` | Read | List the blocked time on a calendar, a team member, or a calendar group in a date range: the stretches in which no appointment can be booked. |
+| `nirvani_appointment_book` | Write | Book an appointment for a contact on a calendar. |
+| `nirvani_appointment_update` | Write, destructive | Reschedule an appointment, or change its status to confirmed, cancelled, showed, or no-show. |
+| `nirvani_appointment_note_create` | Write | Add a plain text note to an appointment. |
+| `nirvani_appointment_note_update` | Write, destructive | Replace the text of an existing note on an appointment. |
+| `nirvani_appointment_note_delete` | Write, destructive | Delete one note from an appointment. The note cannot be restored. |
+| `nirvani_blocked_slot_create` | Write, destructive | Block a stretch of time on one calendar or for one team member, so no appointment can be booked in it. |
+| `nirvani_appointment_delete` | Write, destructive, admin only | Delete an appointment or a blocked slot from the calendar. It is gone for good and cannot be restored. Deleting a repeating series removes every occurrence. |
+
+### Invoices, estimates and payments
+
+| Tool | Type | What it does |
+| --- | --- | --- |
+| `nirvani_invoices_list` | Read | Find invoices by status or contact, with amounts due and paid. |
+| `nirvani_invoice_get` | Read | Read one invoice by id: its line items, totals, status, and contact. |
+| `nirvani_estimates_list` | Read | List estimates (quotes) by status or contact, with their totals and expiry dates. |
+| `nirvani_invoice_schedules_list` | Read | List recurring invoices: who each one bills, how much, how often, and whether it is running. |
+| `nirvani_invoice_schedule_get` | Read | Read one recurring invoice by id: its line items, schedule, status, and the invoices it has produced. |
+| `nirvani_payments_list` | Read | List payments the workspace has received, newest first, with amount, status, payer, and what each was for. |
+| `nirvani_subscriptions_list` | Read | List the subscriptions customers pay on a repeating basis, with amount, status, and payer. |
+| `nirvani_subscription_get` | Read | Read one subscription by id: its amount, status, payer, and what it was bought through. |
+| `nirvani_orders_list` | Read | List orders placed through the workspace's checkouts and stores, with amount, status, and buyer. |
+| `nirvani_order_get` | Read | Read one order by id: what was bought, the amounts, status, and buyer. |
+| `nirvani_invoice_create` | Write | Create a draft invoice for a contact with line items, a due date, and an optional discount. Nothing is sent and nobody is charged. |
+| `nirvani_invoice_update` | Write, destructive | Change a draft invoice: its name, line items, dates, discount, or terms. Only a draft can be edited; an invoice that was already sent is refused. |
+| `nirvani_invoice_send` | Write, destructive | Send an invoice to its contact by email, text, or both, with a link to pay it. The customer receives it and it cannot be recalled. |
+| `nirvani_invoice_text2pay` | Write, destructive | Create an invoice and send it to the contact in one step, with a link to pay it. The customer receives it right away and it cannot be recalled. |
+| `nirvani_invoice_record_payment` | Write, destructive | Mark an invoice paid, in full or in part, for money received outside the invoice link: cash, check, card in person, or bank transfer. Nobody is charged. |
+| `nirvani_invoice_void` | Write, destructive | Void a sent invoice so it can no longer be paid; it stays on record as void. A draft that was never sent is discarded instead, since drafts cannot be voided. |
+| `nirvani_estimate_create` | Write | Create a draft estimate (quote) for a contact with line items, an expiry date, and an optional discount. Nothing is sent. |
+| `nirvani_estimate_send` | Write, destructive | Send an estimate to its contact by email, text, or both. The customer receives it and it cannot be recalled. |
+| `nirvani_estimate_to_invoice` | Write | Make a draft invoice from an estimate, with the same contact and line items, and mark the estimate as invoiced. The invoice reaches the customer only when it is sent. |
+| `nirvani_invoice_schedule_create` | Write | Create a recurring invoice for a contact: line items billed every set number of days, weeks, months, or years. It is saved as a draft and sends nothing until it is started. |
+| `nirvani_invoice_schedule_start` | Write, destructive | Start a draft recurring invoice. From its start date the customer is sent an invoice on every cycle until it ends or is cancelled. |
+| `nirvani_invoice_schedule_cancel` | Write, destructive | Cancel a recurring invoice so it sends no further invoices. Invoices it already sent stay as they are. |
+
+### Products, coupons and documents
+
+| Tool | Type | What it does |
+| --- | --- | --- |
+| `nirvani_products_list` | Read | List the products and services the workspace sells, with their ids. |
+| `nirvani_product_get` | Read | Read one product by id together with its prices: each price's amount, currency, and whether it is one time or recurring. |
+| `nirvani_coupons_list` | Read | List discount coupons with their codes, discount, dates, and how often each was used. |
+| `nirvani_documents_list` | Read | List documents and contracts, such as proposals sent for signature, with status, payment status, and recipients. |
+| `nirvani_document_templates_list` | Read | List the document and contract templates a new document can be sent from, with their ids. |
+| `nirvani_product_create` | Write | Create a product or service the workspace sells. It has no price until one is added. |
+| `nirvani_product_update` | Write, destructive | Change a product's name, type, description, or store visibility. Fields left out keep their current value. |
+| `nirvani_price_create` | Write | Add a price to a product: a one time amount, or a recurring amount billed every set number of days, weeks, months, or years. |
+| `nirvani_coupon_create` | Write | Create a discount coupon: a code customers enter at checkout for a percentage or a fixed amount off, from a start date and optionally until an end date. |
+| `nirvani_document_send` | Write, destructive | Send a document or contract to its recipients by email for review and signature. The recipients receive it and it cannot be recalled. |
+| `nirvani_document_template_send` | Write, destructive | Create a document from a template for a contact and send it to them by email. The contact receives it and it cannot be recalled. |
+
+### Marketing and content
+
+| Tool | Type | What it does |
+| --- | --- | --- |
+| `nirvani_social_accounts_list` | Read | List the social media accounts connected to the workspace, with the account ids a post goes out on and whether each connection is still valid. |
+| `nirvani_social_posts_list` | Read | List the workspace's social media posts: drafts, scheduled posts, published posts and failed ones, with their text, accounts and dates. |
+| `nirvani_blog_sites_list` | Read | List the workspace's blog sites with their ids. A blog post belongs to one blog site. |
+| `nirvani_blog_posts_list` | Read | List the posts of one blog site, with title, status, address ending, author and publish date. |
+| `nirvani_media_list` | Read | List the files or folders in the workspace's media library, with name, type and size. |
+| `nirvani_trigger_links_list` | Read | List the workspace's trigger links: tracked links for messages that can start an automation when clicked, with where each one leads and its merge key. |
+| `nirvani_funnels_list` | Read | List the workspace's funnels or websites with their ids, paths and steps. |
+| `nirvani_funnel_pages_list` | Read | List the pages of one funnel or website, with the step each page belongs to. |
+| `nirvani_forms_list` | Read | List the workspace's lead and intake forms with their ids. |
+| `nirvani_form_submissions_list` | Read | Read what people submitted on the workspace's forms, newest first, with each submitter's contact id and answers. |
+| `nirvani_surveys_list` | Read | List the workspace's surveys with their ids. |
+| `nirvani_survey_submissions_list` | Read | Read what people answered on the workspace's surveys, newest first, with each submitter's contact id and answers. |
+| `nirvani_email_campaigns_list` | Read | List the workspace's email campaigns (bulk email sends) with their status: draft, scheduled, sent, paused and so on. |
+| `nirvani_social_post_create` | Write, destructive | Create a social media post for the workspace's connected accounts: saved as a draft by default, scheduled for a set time, or published right away. A published post is public and cannot be recalled with these tools. |
+| `nirvani_blog_post_create` | Write, destructive | Create a post on one of the workspace's blog sites: saved as a draft by default, or published right away. A published post is public on the blog. |
+| `nirvani_media_upload` | Write | Add a file to the workspace's media library, from a public https link or from the file's own bytes: an image, video, audio file or PDF. A file sent as bytes can be at most 2.5 MB. No tool here removes a file again. |
+| `nirvani_trigger_link_create` | Write | Create a trigger link: a tracked link for messages that leads to an address and can start an automation when clicked. No tool here removes a trigger link again. |
+
+### Workspace setup
+
+| Tool | Type | What it does |
+| --- | --- | --- |
+| `nirvani_tags_list` | Read | List every tag used in the workspace, so contacts are tagged with the names automations already key on. |
+| `nirvani_custom_fields_list` | Read | List the workspace's own contact and deal fields with their ids, types, and allowed options. |
+| `nirvani_custom_values_list` | Read | List the workspace's custom values, the shared merge fields such as the office phone or booking link that messages and templates fill in. |
+| `nirvani_phone_numbers_list` | Read | List the phone numbers the workspace owns, with what each can do (text, picture messages, calls) and which one is the default. |
+| `nirvani_tag_create` | Write | Create a tag in the workspace, so it can be put on contacts and used by automations. |
+| `nirvani_tag_delete` | Write, destructive, admin only | Delete a tag from the workspace. The tag comes off every contact that has it and cannot be restored; automations keyed on it stop matching. |
+| `nirvani_custom_field_create` | Write, destructive, admin only | Create a custom field on contacts or deals: text, long text, number, decimal, money, phone or date. Fields with a list of choices cannot be created here. No tool here removes a field or changes its type afterwards, so it is permanent. |
+| `nirvani_custom_value_update` | Write, destructive, admin only | Change a custom value, the shared merge field that messages, templates and automations fill in. The old value is overwritten everywhere it is used, straight away. |
+
+### Reports
+
+Five read-only summaries that any member can ask for: the cash report, and four more for the pipeline, lead sources, unanswered conversations and no-shows. Amounts are totalled per currency and never across currencies. None of them returns message or note text, and a report that could not read everything says what it left out.
+
+| Tool | Type | What it does |
+| --- | --- | --- |
+| `nirvani_cash_report` | Read | Summarize the workspace's cash: what customers owe and how overdue it is, drafts not yet sent, payments collected over the last days, the largest overdue invoices, and what the invoice chaser and won deal invoicing did. |
+| `nirvani_pipeline_report` | Read | Summarize the sales pipelines: open deals and their value per pipeline and stage, deals won and lost over the last days with the win rate, how old the open deals are on average, and the five oldest open deals. |
+| `nirvani_lead_source_report` | Read | Summarize where new contacts came from: contacts added over the last days grouped by source, and per source how many now have an open deal or a won deal, with the won value. |
+| `nirvani_unanswered_report` | Read | Summarize the conversations whose newest message is from the contact: how many, how long ago that message came, and the longest waiting with contact, channel and conversation id. Calls, reviews and comments, and conversations with only an automated reply so far, are counted apart. Message text is not included. |
+| `nirvani_no_show_report` | Read | Summarize appointment attendance over the last days: per calendar and overall, how many appointments showed, were no-shows, were cancelled, were completed or were never marked, the no-show rate, and the no-show appointments with contact id, calendar and start time. |
+
+### Automations
+
+Seven automations run in the background once a workspace admin switches them on. Each has a status tool that any member can call and a settings tool that only a workspace admin can use.
+
+- **Every one is off until a workspace admin switches it on.** Each starts from that moment: nothing that happened earlier is picked up.
+- **Check first.** The status tool shows what the automation would do next, and what it skips and why, whether it is on or off. An admin can read it before switching anything on.
+- **Two only make a task.** The stalled deal nudge and failed payment recovery make a follow-up task for a team member and send nothing to the customer.
+- **Two work with invoices.** The invoice chaser re-sends an invoice the customer already received. Won deal invoicing makes each invoice as a draft, or sends it when the admin chooses that.
+- **Three message customers:** no-show recovery, the review request and speed to lead. For these:
+  - The admin writes the message. No text is built in, and the automation cannot be switched on without one.
+  - Email is the default. The review request and speed to lead are email only; no-show recovery can text when the admin chooses that.
+  - A contact marked do not contact is skipped, checked right before each send.
+  - Messages go out in daytime hours only.
+  - Each one is capped per day, with a lower cap on the first day.
+  - Anyone who replies STOP gets no more automated messages once the reply has been seen.
+  - Each message goes out once and is never repeated. Telling people in the text how to opt out, and writing only to people the business may contact, stay the business's responsibility.
+
+| Automation | What it does when on |
 | --- | --- |
-| `nirvani_whoami` | Show which Nirvani workspace and user this connection acts as, and what it is allowed to do. |
-| `nirvani_contacts_search` | Find contacts by name, email, phone, or company. |
-| `nirvani_contact_get` | Read one contact's full profile by contact id. |
-| `nirvani_contact_find_duplicate` | Check whether a contact with this email or phone already exists, before creating one. |
-| `nirvani_contact_appointments_list` | List every appointment one contact has had or has booked, newest first. |
-| `nirvani_appointment_get` | Read one appointment by id: its time, status, calendar, owner, and notes. |
-| `nirvani_contact_notes_list` | Read the notes on one contact's timeline, newest first. |
-| `nirvani_contact_tasks_list` | List the follow-up tasks on one contact, open tasks first. |
-| `nirvani_users_list` | List the workspace's team members with their user ids, names, emails, and roles. |
-| `nirvani_pipelines_list` | List sales pipelines and their stages with ids. |
-| `nirvani_opportunities_search` | Find deals by name, pipeline, stage, status, or contact. |
-| `nirvani_opportunity_get` | Read one deal by opportunity id: its stage, status, value, owner, and contact. |
-| `nirvani_calendars_list` | List booking calendars in the workspace with ids. |
-| `nirvani_calendar_events_list` | List appointments in a date range, optionally for one calendar or user. |
-| `nirvani_calendar_free_slots` | List open booking slots for a calendar between two dates. |
-| `nirvani_tags_list` | List every tag used in the workspace, so contacts are tagged with the names automations already key on. |
-| `nirvani_custom_fields_list` | List the workspace's own contact and deal fields with their ids, types, and allowed options. |
-| `nirvani_workflows_list` | List the workspace's automation workflows with their ids and whether they are published. |
-| `nirvani_invoices_list` | Find invoices by status or contact, with amounts due and paid. |
-| `nirvani_invoice_get` | Read one invoice by id: its line items, totals, status, and contact. |
-| `nirvani_custom_values_list` | List the workspace's custom values, the shared merge fields such as the office phone or booking link that messages and templates fill in. |
-| `nirvani_forms_list` | List the workspace's lead and intake forms with their ids. |
-| `nirvani_form_submissions_list` | Read what people submitted on the workspace's forms, newest first, with each submitter's contact id and answers. |
-| `nirvani_products_list` | List the products and services the workspace sells, with their ids. |
-| `nirvani_payments_list` | List payments the workspace has received, newest first, with amount, status, payer, and what each was for. |
-| `nirvani_conversations_search` | Find message threads, optionally for one contact or by text. |
-| `nirvani_conversation_messages` | Read the recent messages in one conversation. |
+| Invoice chaser | Sends each overdue invoice to its customer again, with its pay link, on the days past due the admin sets. |
+| Won deal invoicing | Makes one invoice for every deal that moves to won, for the deal's value, as a draft or sent straight away. |
+| Stalled deal nudge | Makes one follow-up task for the owner of each open deal that goes a set number of days without an update. |
+| Failed payment recovery | Makes one task for the contact's owner when a customer's payment fails and is not settled afterwards. |
+| No-show recovery | Sends one rebooking message to a contact who missed an appointment. |
+| Review request | Sends one review request by email after an appointment the contact attended. |
+| Speed to lead | Sends one first email to a new contact within minutes. |
 
-### Write
+| Tool | Type | What it does |
+| --- | --- | --- |
+| `nirvani_invoice_chaser_status` | Read | Show whether automatic reminders for overdue invoices are on, which overdue invoices get a reminder at the next run, which are waiting and until when, and the reminders already sent. |
+| `nirvani_invoice_chaser_settings` | Write, destructive, admin only | Turn automatic reminders for overdue invoices on or off, and set the channel, the days past due they go out on, and the local hour. When on, each overdue invoice is sent to its customer again on those days, with its pay link. |
+| `nirvani_won_deal_invoicing_status` | Read | Show whether invoices are made automatically for won deals, which recently won deals got one, and which wait for a value or a contact. |
+| `nirvani_won_deal_invoicing_settings` | Write, destructive, admin only | Turn automatic invoices for won deals on or off. When on, every deal that moves to won gets one invoice for its value, to its contact, as a draft or sent straight away. |
+| `nirvani_stalled_deal_nudge_status` | Read | Show whether follow-up tasks are made automatically for open deals with no update, which deals get one at the next run, and which are skipped and why. |
+| `nirvani_stalled_deal_nudge_settings` | Write, destructive, admin only | Turn automatic follow-up tasks for stalled deals on or off, and set how many days without an update count as stalled. Nothing is sent to the customer; a workspace workflow that starts when a task is added still runs for these tasks. |
+| `nirvani_payment_recovery_status` | Read | Show whether a task is made automatically when a customer's payment fails, which failed payments get one at the next run, and which are skipped and why. |
+| `nirvani_payment_recovery_settings` | Write, destructive, admin only | Turn automatic tasks for failed payments on or off. The task goes to the contact's owner. Nothing is sent to the customer; a workspace workflow that starts when a task is added still runs for these tasks. |
+| `nirvani_no_show_recovery_status` | Read | Show whether contacts who missed an appointment get one rebooking message, exactly which appointments would be followed up next, and which are skipped and why. |
+| `nirvani_no_show_recovery_settings` | Write, destructive, admin only | Turn the rebooking message for missed appointments on or off, and set its text, channel, booking link and sending hours. When on, real messages go to customers. |
+| `nirvani_review_request_status` | Read | Show whether contacts get one review request after an appointment they attended, exactly which appointments would lead to one next, and which are skipped and why. |
+| `nirvani_review_request_settings` | Write, destructive, admin only | Turn the review request after attended appointments on or off, and set its text, review link and sending hours. When on, real emails go to customers. |
+| `nirvani_speed_to_lead_status` | Read | Show whether new contacts get one first email within minutes, exactly which contacts would be messaged next, and which are skipped and why. |
+| `nirvani_speed_to_lead_settings` | Write, destructive, admin only | Turn the first email to new contacts on or off, and set its text and sending hours. When on, real emails go to customers. |
 
-| Tool | What it does |
-| --- | --- |
-| `nirvani_contact_create` | Create a new contact. |
-| `nirvani_contact_update` | Change fields on an existing contact. Overwrites the fields you pass. |
-| `nirvani_contact_add_tags` | Add one or more tags to a contact. |
-| `nirvani_contact_remove_tags` | Remove one or more tags from a contact. Other tags stay as they are. |
-| `nirvani_contact_task_create` | Create a follow-up task on a contact with a due date, optionally assigned to a team member. |
-| `nirvani_contact_task_complete` | Mark a contact's task as done, or reopen it. |
-| `nirvani_contact_task_update` | Change a contact's task: its title, details, due date, or the team member who owns it. |
-| `nirvani_contact_workflow_add` | Enroll a contact in an automation workflow. The workflow then runs its steps, which can message the contact. |
-| `nirvani_contact_workflow_remove` | Take a contact out of an automation workflow so its remaining steps do not run for them. |
-| `nirvani_contact_add_note` | Add a plain text note to a contact's timeline. |
-| `nirvani_contact_note_update` | Replace the text of an existing note on a contact's timeline. |
-| `nirvani_opportunity_create` | Create a deal for a contact in a pipeline stage. |
-| `nirvani_opportunity_update` | Move a deal to another stage, change its status, value, name, or owner. |
-| `nirvani_invoice_create` | Create a draft invoice for a contact with line items, a due date, and an optional discount. Nothing is sent and nobody is charged. |
-| `nirvani_invoice_send` | Send an invoice to its contact by email, text, or both, with a link to pay it. The customer receives it and it cannot be recalled. |
-| `nirvani_invoice_record_payment` | Mark an invoice paid, in full or in part, for money received outside the invoice link: cash, check, card in person, or bank transfer. Nobody is charged. |
-| `nirvani_invoice_void` | Void a sent invoice so it can no longer be paid; it stays on record as void. A draft that was never sent is discarded instead, since drafts cannot be voided. |
-| `nirvani_appointment_book` | Book an appointment for a contact on a calendar. |
-| `nirvani_appointment_update` | Reschedule an appointment, or change its status to confirmed, cancelled, showed, or no-show. |
-| `nirvani_message_send` | Send an SMS or email to a contact from the workspace. The message is delivered to the contact and cannot be recalled. |
+### What no tool does, and what can be removed
 
-No tool charges a card or deletes records. Invoices are created as drafts and reach the customer only through `nirvani_invoice_send`. Forms, products, payments, custom values and invoice changes need the workspace to allow them on its connection; until it does, those tools say so and every other tool keeps working.
+No tool charges a card. Invoices and estimates are created as drafts and reach the customer only through a send tool (`nirvani_invoice_send`, `nirvani_estimate_send`) or through `nirvani_invoice_text2pay`, which creates and sends in one step. A recorded payment is money already received. A recurring invoice sends nothing until it is started, and the invoice automations send nothing until a workspace admin switches them on.
+
+These records can be removed, and a removal cannot be undone:
+
+- By any member with write access: a note or a task on a contact, a note on an appointment, and an invoice draft that was never sent (`nirvani_invoice_void` discards it).
+- By a workspace admin only: a contact, a deal, a tag, and an appointment or blocked time.
+
+A sent invoice is voided and stays on record; it is never deleted. No tool removes a social post, a blog post, a media file, a trigger link or a custom field once it is created.
+
+A social post is saved as a draft unless you ask to schedule or publish it, and a blog post is saved as a draft unless you ask to publish it. A published post is public.
+
+### Sent once
+
+Writes that are not safe to repeat are attempted once and never retried automatically. That includes sending a message, creating a task, creating or sending an invoice or estimate, recording a payment, every delete, and creating a post, a media file, a trigger link, a tag or a custom field. When Nirvani does not confirm such a write, the answer names what to check before trying again, so nothing is sent or created twice.
+
+### Access by area
+
+Some areas, such as forms, payments, marketing and workspace setup, need the workspace to allow them on its connection. Until it does, those tools say so and every other tool keeps working.
 
 Every tool carries MCP annotations (`readOnlyHint`, `destructiveHint`), so Claude can require your approval before a write runs.
 
@@ -141,6 +339,9 @@ Privacy policy: https://mcp.nirvani.ai/privacy. Security reports: see [SECURITY.
 | --- | --- | --- |
 | Email not recognized | Your email is not a member of an enabled workspace. | Ask your Nirvani admin to add you. |
 | Connection is read-only | You connected without write access. | Reconnect Nirvani in Claude and allow write access. |
+| Only a workspace admin can do this | The tool is marked admin only and your role is member. | Ask an admin of your Nirvani workspace to run it. |
+| The workspace has not granted access yet | The workspace has not allowed that area on its connection. | Your Nirvani admin allows it. Every other tool keeps working. |
+| Nirvani did not confirm the change | A write that is sent once got no clear answer. | Check the record the message names before trying again. |
 | Workspace connection needs attention | The workspace's platform connection must be renewed. | Your Nirvani admin reconnects it. Nothing on your side fixes it. |
 | No longer enabled, or access was removed | The workspace or your membership was turned off. | Contact your Nirvani admin. |
 
