@@ -2,7 +2,7 @@
 
 Config and rule files to copy into the project where you use the editor. Each editor needs two things: the server entry, and the Nirvani core rules.
 
-Both server entries use the address ending `?toolsets=core`: the everyday set, under 40 tools. Both editors limit how many tools a chat can use, and the full list of 154 is over those limits. Join more areas with commas, such as `?toolsets=core,money` (sales, inbox, scheduling, money, records, marketing, setup, reports, automations), or leave the parameter out for every tool. `?mode=read` lists the read tools only. Toolsets and `mode=read` are a convenience filter on what one connection lists, not an access control: for a connection that must not write, leave write access off at sign-in.
+Both server entries use the address ending `?toolsets=core`: the everyday set, under 40 tools. Both editors limit how many tools a chat can use, and the full list of 201 is over those limits. Join more areas with commas, such as `?toolsets=core,money` (sales, inbox, scheduling, money, records, marketing, setup, admin, reports, automations), or leave the parameter out for every tool. `?mode=read` lists the read tools only. Toolsets and `mode=read` are a convenience filter on what one connection lists, not an access control: for a connection that must not write, leave write access off at sign-in.
 
 The rule files are generated from [rules/nirvani-rules.md](../rules/nirvani-rules.md), the one source for every client's copy, and the repository checks fail when one differs.
 

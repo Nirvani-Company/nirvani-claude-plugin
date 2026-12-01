@@ -1,6 +1,6 @@
 ---
 name: nirvani-scheduling
-description: Use when the user checks availability, books, moves or cancels appointments, blocks time, writes appointment notes or follows up no-shows in their Nirvani workspace. Covers calendars, calendar groups, free slots, booking, rescheduling, attendance status, blocked time and appointment notes. Load nirvani-workspace first for the shared safety rules.
+description: Use when the user checks availability, books, moves or cancels appointments, blocks time, writes appointment notes or follows up no-shows in their Nirvani workspace. Covers calendars and their setup, calendar groups, free slots, booking, rescheduling, attendance status, blocked time, appointment notes and how full the calendars are. Load nirvani-workspace first for the shared safety rules.
 ---
 
 # Scheduling in Nirvani: calendars and appointments
@@ -12,6 +12,7 @@ The shared rules are in the nirvani-workspace skill. This skill adds what is spe
 | Job | Tool | Type |
 | --- | --- | --- |
 | Calendars and groups | `nirvani_calendars_list`, `nirvani_calendar_groups_list` | Read |
+| One calendar's setup | `nirvani_calendar_get` | Read |
 | Appointments in a date range | `nirvani_calendar_events_list` | Read |
 | Open slots | `nirvani_calendar_free_slots` | Read |
 | One appointment | `nirvani_appointment_get` | Read |
@@ -19,11 +20,14 @@ The shared rules are in the nirvani-workspace skill. This skill adds what is spe
 | Blocked time | `nirvani_blocked_slots_list` | Read |
 | Appointment notes | `nirvani_appointment_notes_list` | Read |
 | Attendance summary | `nirvani_no_show_report` | Read |
+| How full the calendars are | `nirvani_calendar_utilisation_report` | Read |
 | Book | `nirvani_appointment_book` | Write |
 | Reschedule, cancel, mark attendance | `nirvani_appointment_update` | Write, destructive |
 | Block time | `nirvani_blocked_slot_create` | Write, destructive |
 | Notes on an appointment | `nirvani_appointment_note_create`, `nirvani_appointment_note_update`, `nirvani_appointment_note_delete` | Write (update and delete are destructive) |
 | Delete an appointment or blocked time | `nirvani_appointment_delete` | Write, destructive, admin only |
+| Create a calendar | `nirvani_calendar_create` | Write, admin only |
+| Change or delete a calendar | `nirvani_calendar_update`, `nirvani_calendar_delete` | Write, destructive, admin only |
 
 ## Id lookup chain
 
@@ -50,8 +54,17 @@ The shared rules are in the nirvani-workspace skill. This skill adds what is spe
 
 `nirvani_blocked_slots_list` takes exactly one of a calendar, a team member or a group, with a date range. `nirvani_blocked_slot_create` blocks one calendar or one team member, never both, between two full dates and times with an offset. It stops bookings in that stretch, so confirm the range first.
 
+## Calendar setup, for a workspace admin
+
+`nirvani_calendar_get` reads one calendar's setup: whether it is active, its appointment length, its team members and its opening hours. Any member can read it. The three tools that change a calendar are for a workspace admin only.
+
+- **Create.** `nirvani_calendar_create` takes the name, the appointment length, the opening hours and the team. The calendar is created inactive unless the admin asks for it active, so nobody can book on it before it has been checked. A name already in use is refused. It is a single attempt: check `nirvani_calendars_list` before trying again.
+- **Change.** `nirvani_calendar_update` is destructive: what people can book changes straight away. Opening hours are replaced whole when passed. Appointments already booked stay as they are. Read the calendar first, show each change from and to, and confirm.
+- **Delete.** `nirvani_calendar_delete` is destructive and permanent. The calendar has to be inactive first, and one with an appointment in the next 12 months is refused: those are cancelled or moved first. Booking links and automations that point at the calendar stop working. Name the exact calendar and confirm. Switching it to inactive with an update keeps it.
+
 ## Gotchas
 
+- **Calendar utilisation looks ahead.** `nirvani_calendar_utilisation_report` covers the coming days (default 7, at most 31): booked time against the time still open per calendar, and booked time per team member. It reads at most 20 active calendars and says how many it left out. See nirvani-reports.
 - **Book only an offered slot.** Do not book over the free slot check unless the user asks for that in so many words.
 - **Notifications.** Booking and rescheduling send the calendar's notifications by default. Mention it in the confirmation.
 - **Dates.** A plain date means that whole day in the workspace timezone. Times need an offset.

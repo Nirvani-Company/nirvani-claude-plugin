@@ -74,6 +74,7 @@ After each stage, one short block: what now exists (estimate or invoice number, 
 - One stage per confirmation. A yes to the estimate is not a yes to sending it, a yes to the invoice is not a yes to sending it, and nothing before stage 3 is a yes to recording a payment.
 - Go draft, review, send, every time. Never use the tool that creates an invoice and sends it in one step, because that skips the draft review.
 - No tool here charges a card, takes a deposit or refunds a payment.
-- No tool here removes an estimate. A draft invoice that should not exist is discarded with `nirvani_invoice_void`, which is destructive: name the invoice and ask the user to confirm first.
+- An estimate that should not exist is deleted with `nirvani_estimate_delete`, which is destructive and permanent: name the estimate and its total and ask the user to confirm first. Any member with write access can delete a draft that was never sent; one the customer already received takes a workspace admin, and the link they hold stops working.
+- A draft invoice that should not exist is discarded with `nirvani_invoice_void`, which is destructive: name the invoice and ask the user to confirm first.
 - Never invent a line item, a price, a currency, a discount, a date or a payment presented as the user's.
 - When a tool answers that the workspace has not granted access to an area yet (estimates, invoices and payments are such areas), say so plainly and stop at that stage.

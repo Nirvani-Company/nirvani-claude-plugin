@@ -398,12 +398,12 @@ check("Commands keep their hard limits", () => {
   }
 
   // Commands that must stay read-only keep the words the read-only check keys on.
-  for (const name of ["morning-brief", "week-review", "contact", "setup-check", "owner-report", "deal-desk", "end-of-day"]) {
+  for (const name of ["morning-brief", "week-review", "contact", "setup-check", "owner-report", "deal-desk", "end-of-day", "team-access-review", "month-close"]) {
     const path = `commands/${name}.md`;
     if (!commandFiles.includes(path)) continue;
     assert(/\breads only\b/i.test(component(path).fields.description ?? ""), `${path} must be described as "Reads only", so the check that it names no write tool applies`);
   }
-  return "content never publishes and schedules only a blog post, billing commands never create and send in one step, review replies are never posted from here, seven commands stay read-only";
+  return "content never publishes and schedules only a blog post, billing commands never create and send in one step, review replies are never posted from here, nine commands stay read-only";
 });
 
 check("README counts of commands, skills and agents match the files", () => {

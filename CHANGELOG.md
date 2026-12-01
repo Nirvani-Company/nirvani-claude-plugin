@@ -4,6 +4,25 @@ All notable changes to the Nirvani plugin for Claude are recorded here. The form
 
 Each release section is headed `## [x.y.z] - YYYY-MM-DD`. The newest release comes first and must match the `version` in `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`; CI enforces it.
 
+## [1.6.0] - 2026-12-01
+
+### Added
+
+- Forty-seven more tools, 201 in all: 92 read and 109 write. 82 of the write tools are destructive and 36 are for a workspace admin only. The README lists every one by area with its type.
+- Owner controls for a workspace admin: the team's roles and permission switches (`nirvani_team_list`, `nirvani_team_member_update`, `nirvani_team_member_remove`), pipelines and their stages, booking calendars, renaming a tag, renaming or deleting a custom field, creating or deleting a custom value, changing or deleting a trigger link, changing or deleting a price, deleting a product, and the permanent deletes of a conversation, a social post and a record of an object. The README's "Owner controls" section names all 36 admin only tools.
+- Three bulk tools behind a dry run: `nirvani_contacts_bulk_update`, `nirvani_contacts_bulk_workflow_add` and `nirvani_opportunities_bulk_update`. Each defaults to a dry run that changes nothing, takes 50 records a call at most, and runs for real only with the token and the count the dry run returned.
+- Three more reports, eleven in all: `nirvani_subscription_report`, `nirvani_tasks_completed_report` and `nirvani_calendar_utilisation_report`. Also `nirvani_social_stats`, `nirvani_email_campaign_stats` and `nirvani_contact_timeline`.
+- More day-to-day tools: read one message and why it failed, send a saved email template, put a contact on a business or take it off, list and create links between records, read a calendar's setup, read the workspace profile, list and record order fulfilment, delete an estimate, change a social post, change a blog post, and take a scheduled blog post back to a draft.
+- Three slash commands, 25 in all, each with its Gemini CLI command: `team-access-review` (who can see and do what, with a plan of suggested changes; reads only), `cleanup-duplicates` (likely duplicate contacts pair by pair, with missing details copied onto the one you keep on your yes) and `month-close` (revenue, refunds, recurring revenue and overdue amounts on one page; reads only).
+- The core rules name the 36 admin only tools and gain a rule for the bulk tools: dry run first, show every record, then the real run.
+- The `admin` toolset joins the list of address endings, for the owner controls.
+
+### Changed
+
+- The README, the skills and four commands no longer say that a custom field, a trigger link, a social post or an estimate cannot be removed, that a blog post's schedule cannot be cancelled, or that a contact cannot be linked to a business. Each of those now has a tool, and most are for a workspace admin only.
+- The `nirvani-workspace` skill covers the owner controls and the bulk tools. The `nirvani-reports` skill covers the three new reports and their limits. The other topic skills list the new tools of their area.
+- The repository checks hold `team-access-review` and `month-close` to reads only.
+
 ## [1.5.0] - 2026-11-30
 
 ### Added
@@ -84,6 +103,7 @@ First public release.
 - Marketplace manifest, so Claude Code installs the plugin straight from this repository.
 - Listing icon, privacy policy link, security policy, support routes and release automation.
 
+[1.6.0]: https://github.com/Nirvani-Company/nirvani-claude-plugin/releases/tag/nirvani--v1.6.0
 [1.5.0]: https://github.com/Nirvani-Company/nirvani-claude-plugin/releases/tag/nirvani--v1.5.0
 [1.4.0]: https://github.com/Nirvani-Company/nirvani-claude-plugin/releases/tag/nirvani--v1.4.0
 [1.3.0]: https://github.com/Nirvani-Company/nirvani-claude-plugin/releases/tag/nirvani--v1.3.0

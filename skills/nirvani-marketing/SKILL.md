@@ -1,24 +1,24 @@
 ---
 name: nirvani-marketing
-description: Use when the user drafts or reviews marketing content in their Nirvani workspace. Covers social posts and connected social accounts, blog posts and blog sites, the media library, trigger links, funnels and websites, surveys and forms with their submissions, and email campaigns. Posts are saved as drafts unless the user asks to publish or schedule in so many words. Load nirvani-workspace first for the shared safety rules.
+description: Use when the user drafts or reviews marketing content in their Nirvani workspace. Covers social posts and connected social accounts, blog posts and blog sites, the media library, trigger links, funnels and websites, surveys and forms with their submissions, email campaigns, and the social and campaign statistics. Posts are saved as drafts unless the user asks to publish or schedule in so many words. Load nirvani-workspace first for the shared safety rules.
 ---
 
 # Marketing in Nirvani: content and lead capture
 
-The shared rules are in the nirvani-workspace skill. This skill adds what is specific to content and lead capture. The rule that matters most here: **a published post is public, and no tool takes it down again.**
+The shared rules are in the nirvani-workspace skill. This skill adds what is specific to content and lead capture. The rule that matters most here: **a published post is public, and no tool takes it off the blog or the social network again.**
 
 ## Tools in this area
 
 | Job | Read | Write |
 | --- | --- | --- |
-| Social | `nirvani_social_accounts_list`, `nirvani_social_posts_list` | `nirvani_social_post_create` (destructive) |
-| Blog | `nirvani_blog_sites_list`, `nirvani_blog_posts_list` | `nirvani_blog_post_create` (destructive), `nirvani_blog_post_schedule` (destructive) |
+| Social | `nirvani_social_accounts_list`, `nirvani_social_posts_list`, `nirvani_social_stats` | `nirvani_social_post_create` (destructive), `nirvani_social_post_update` (destructive), `nirvani_social_post_delete` (destructive, admin only) |
+| Blog | `nirvani_blog_sites_list`, `nirvani_blog_posts_list` | `nirvani_blog_post_create` (destructive), `nirvani_blog_post_schedule` (destructive), `nirvani_blog_post_update` (destructive), `nirvani_blog_post_unschedule` (destructive) |
 | Media | `nirvani_media_list` | `nirvani_media_upload` |
-| Trigger links | `nirvani_trigger_links_list` | `nirvani_trigger_link_create` |
+| Trigger links | `nirvani_trigger_links_list` | `nirvani_trigger_link_create`, `nirvani_trigger_link_update` (destructive, admin only), `nirvani_trigger_link_delete` (destructive, admin only) |
 | Funnels and websites | `nirvani_funnels_list`, `nirvani_funnel_pages_list` | none |
 | Forms | `nirvani_forms_list`, `nirvani_form_submissions_list` | none |
 | Surveys | `nirvani_surveys_list`, `nirvani_survey_submissions_list` | none |
-| Email campaigns | `nirvani_email_campaigns_list` | none |
+| Email campaigns | `nirvani_email_campaigns_list`, `nirvani_email_campaign_stats` | none |
 | Where leads come from | `nirvani_lead_source_report` | none |
 
 ## Id lookup chain
@@ -52,17 +52,31 @@ One post per confirmation. Never publish a set of posts on one yes.
 
 1. It makes a new post that goes public on its own at publishAt. It does not change a draft that was already saved, so a post is either saved as a draft or scheduled, not both. If a draft exists, say that scheduling makes a second post and that the draft is then removed in the workspace.
 2. publishAt is an ISO 8601 date and time with the workspace offset, at least 5 minutes and at most 365 days ahead. `nirvani_whoami` reports the workspace timezone.
-3. Read back the blog site, the title, and the date and time with the timezone. Say that from that time on the post is public and that no tool here cancels or moves the schedule: that is done in the workspace. Get a clear yes, then call it once with blogId, title, html, description and publishAt.
+3. Read back the blog site, the title, and the date and time with the timezone. Say that from that time on the post is public and that no tool here moves the time; until then `nirvani_blog_post_unschedule` can take it back to a draft. Get a clear yes, then call it once with blogId, title, html, description and publishAt.
 4. It is a single attempt. If Nirvani did not confirm it, or stored the post as something other than scheduled, check `nirvani_blog_posts_list` and do not create the post again. When the answer says the scheduled status was not confirmed, the post may be waiting, a draft, or public already: tell the user to look at it in the workspace's blog, and do not say it is not public yet.
+
+## Changing a post that exists
+
+- **A social post.** `nirvani_social_post_update` changes the text of a draft or scheduled post, or moves the time a scheduled post goes out. Its accounts, media and status stay: a draft stays a draft, and a scheduled post still goes out. A post that already went out is refused. Read the new text or time back and confirm.
+- **Deleting a social post** is for a workspace admin only. `nirvani_social_post_delete` is destructive and permanent. A scheduled post then does not go out. A post that already went out may stay on the social network itself, which these tools do not reach. Name the exact post and confirm.
+- **A blog post.** `nirvani_blog_post_update` changes the title, body, short description or cover image. The post keeps its status, its address ending and its publish time, and the previous text is not kept anywhere. For a published post the change is live on the public blog at once: say so before the yes.
+- **Taking a scheduled blog post back.** `nirvani_blog_post_unschedule` returns a scheduled post to a draft, so it does not go public at its time. Only a post that is scheduled and not public yet can be taken back; a published post is refused. Confirm the post first.
+- **A trigger link.** Changing or deleting one is for a workspace admin only. After `nirvani_trigger_link_update`, messages already sent lead to the new address. After `nirvani_trigger_link_delete`, messages already sent that carry it stop leading anywhere and automations that start on its click stop starting. Confirm the link and the new address, or the delete.
+
+## Statistics
+
+- `nirvani_social_stats` shows how the connected social accounts did over whole days ending yesterday (default 7, at most 90): posts, reach, engagement and followers. The figures are the workspace's own, per account where it gives them.
+- `nirvani_email_campaign_stats` shows how one email campaign did: sent, delivered, opened, clicked, bounced and unsubscribed. A campaign that has not been sent has none. Campaign ids come from `nirvani_email_campaigns_list`.
+- Quote both as the workspace reports them. Do not work out rates the answer does not give, and do not claim a cause.
 
 ## Gotchas
 
 - **One text for every account.** A social post is shared by every account named, so its text must fit the account with the tightest limit. Some accounts need a picture or a video.
 - **Blog content is HTML.** Scripts, embedded frames and inline handlers are refused. The address ending must not repeat another post's; it is made from the title when left out.
 - **Media.** `nirvani_media_upload` takes a public https link, or the file's own bytes up to 2.5 MB. A linked file stays where it is, so it breaks if the link dies. No tool removes a media file.
-- **Trigger links** can start an automation when clicked. No tool removes one, and a name already in use is refused. Confirm the name and the address first.
+- **Trigger links** can start an automation when clicked. A name already in use is refused. Confirm the name and the address first. Changing or deleting one later is for a workspace admin only.
 - **Submissions are personal data.** Show form and survey answers to the person asking and keep them nowhere else. Survey submissions cover a recent window by default; pass a start date to go further back.
-- **Email campaigns are read only here.** `nirvani_email_campaigns_list` lists bulk email sends and their status. No tool here sends a campaign, and `nirvani_message_send` is for one conversation at a time, not for marketing to many contacts.
+- **Email campaigns are read only here.** `nirvani_email_campaigns_list` lists bulk email sends and their status, and `nirvani_email_campaign_stats` shows how one did. No tool here sends a campaign, and `nirvani_message_send` is for one conversation at a time, not for marketing to many contacts.
 - **Facts.** Never invent prices, results, quotes or dates for a post. Use what the user gave and the workspace's own links.
 - **Areas.** Marketing and forms need the workspace to allow them on its connection. When a tool says the area is not granted, say so, show the draft in the chat, and carry on.
 

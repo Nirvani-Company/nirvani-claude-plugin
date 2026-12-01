@@ -1,6 +1,6 @@
 ---
 name: nirvani-inbox
-description: Use when the user reads or answers customer conversations in their Nirvani workspace. Covers finding threads, reading messages, drafting and sending a text message or an email to one contact, do not disturb settings, cancelling a scheduled message, call recordings and transcripts, and email templates. Load nirvani-workspace first for the shared safety rules.
+description: Use when the user reads or answers customer conversations in their Nirvani workspace. Covers finding threads, reading messages, drafting and sending a text message or an email to one contact, sending a saved email template, checking why a message failed, do not disturb settings, cancelling a scheduled message, call recordings and transcripts, and email templates. Load nirvani-workspace first for the shared safety rules.
 ---
 
 # The Nirvani inbox: conversations and messages
@@ -13,16 +13,19 @@ The shared rules are in the nirvani-workspace skill. This skill adds what is spe
 | --- | --- | --- |
 | Find threads | `nirvani_conversations_search` | Read |
 | Read a thread | `nirvani_conversation_messages` | Read |
+| One message and its delivery status | `nirvani_message_get` | Read |
 | Who is waiting | `nirvani_unanswered_report` | Read |
 | A contact's channel settings | `nirvani_contact_get` | Read |
 | Call recording details | `nirvani_call_recording_get` | Read |
 | Call transcript | `nirvani_call_transcript_get` | Read |
 | Email templates | `nirvani_email_templates_list` | Read |
 | Send a text or an email | `nirvani_message_send` | Write, destructive |
+| Send a saved email template | `nirvani_message_send_template` | Write, destructive |
 | Cancel a scheduled message | `nirvani_message_schedule_cancel` | Write, destructive |
 | Mark read or unread, star | `nirvani_conversation_update` | Write |
 | Switch do not disturb per channel | `nirvani_contact_dnd_update` | Write, destructive |
 | Record a message received elsewhere | `nirvani_inbound_message_add` | Write, destructive |
+| Delete a conversation with its messages | `nirvani_conversation_delete` | Write, destructive, admin only |
 
 ## Id lookup chain
 
@@ -42,6 +45,14 @@ The shared rules are in the nirvani-workspace skill. This skill adds what is spe
 
 Writing tips: a text message is plain and short, and names the business when the contact may not recognize the number. An email has a subject and a plain text body.
 
+### Sending a saved email template
+
+`nirvani_message_send_template` emails one of the workspace's saved templates to one contact. Template ids come from `nirvani_email_templates_list`.
+
+- The template goes out as it is stored, under its own subject unless another is given.
+- A template that holds a merge field is refused, because the field would reach the contact unfilled. So is one that is not plain HTML or is over 20,000 characters. Say so and offer a plain message instead.
+- The same rules as any send: read do not disturb first, name the template and the recipient, get a yes to that one email, send once. After an answer that did not confirm it, check `nirvani_conversation_messages` before sending again.
+
 ## Do not disturb
 
 - `nirvani_contact_get` shows the settings per channel. Treat a switched off channel as closed.
@@ -60,6 +71,8 @@ Writing tips: a text message is plain and short, and names the business when the
 
 ## Gotchas
 
+- **Why a message failed.** `nirvani_message_get` reads one message by id: its direction, channel, delivery status and, when it failed, the reason given. Read it before sending the same message again.
+- **Deleting a conversation** is destructive, permanent and for a workspace admin only. `nirvani_conversation_delete` removes the conversation with every message in it; the contact stays. Name the conversation and its contact and confirm that one delete. Marking it read with `nirvani_conversation_update` keeps the history.
 - **The unanswered report's limit.** It counts conversations whose newest message is from the contact. That is not "nobody replied": a reply made outside the conversation does not show. See nirvani-reports.
 - **Replies go out by text or email only.** For a thread on any other channel, give the draft and say it has to be sent from the workspace.
 - **Recording an inbound message** with `nirvani_inbound_message_add` sends nothing, cannot be removed, and can start automations that run on a customer reply. Confirm first.

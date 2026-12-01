@@ -44,6 +44,9 @@ const PLAYBOOK_INPUT = {
   content: ["brief*"],
   "clean-up": ["area"],
   automations: ["automation"],
+  "team-access-review": ["focus"],
+  "cleanup-duplicates": ["who"],
+  "month-close": ["days"],
 };
 
 /** The slash commands, by file name without the ending. */

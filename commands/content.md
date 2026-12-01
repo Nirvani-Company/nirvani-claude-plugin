@@ -32,7 +32,7 @@ Ask the user to confirm saving both as drafts, or to edit first. Both create too
 1. Once the user has confirmed, call `nirvani_social_post_create` with text and nothing else. It is marked destructive, so keep to the draft form: do not pass publishNow, do not pass scheduleAt, and do not pass accountIds or media.
 2. Once the user has confirmed, call `nirvani_blog_post_create` with blogId, title, html and description. It is marked destructive, so keep to the draft form: do not pass publishNow.
 
-Each create is a single attempt. If Nirvani answers that it did not confirm one, check `nirvani_social_posts_list` or `nirvani_blog_posts_list` before trying again, so a second copy is not made. No tool here removes a post once it is created.
+Each create is a single attempt. If Nirvani answers that it did not confirm one, check `nirvani_social_posts_list` or `nirvani_blog_posts_list` before trying again, so a second copy is not made. This command removes no post. No tool removes a blog post, and deleting a social post is a separate step for a workspace admin.
 
 ## Tell the user where to review
 
@@ -44,7 +44,7 @@ Do not offer this as the default, and do not do it unless the user asks, in so m
 
 1. Say what it does before anything is saved: `nirvani_blog_post_schedule` makes a new post that goes public on its own at the set time, and it does not change a draft that was already saved. So the blog post is either saved as a draft or scheduled, not both. If a draft of it was already saved, say that scheduling makes a second post and that the draft is then removed in the workspace, and ask the user to confirm that they want that.
 2. Ask for the date and the time, and work out the offset from the workspace timezone, which `nirvani_whoami` reports. The time is at least 5 minutes and at most 365 days ahead.
-3. Read back the blog site, the title, and the date and time with the timezone. Say that from that time on the post is public, and that no tool here cancels or moves the schedule: that is done in the workspace. Ask the user to confirm.
+3. Read back the blog site, the title, and the date and time with the timezone. Say that from that time on the post is public, and that no tool here moves the time. Until then the post can be taken back to a draft with `nirvani_blog_post_unschedule`, which is destructive and runs only after the user asks for it and you ask the user to confirm that one post. Ask the user to confirm the schedule.
 4. Only after the user has confirmed, call `nirvani_blog_post_schedule` once with blogId, title, html, description and publishAt. It is destructive: the post goes public at that time.
 5. A schedule is a single attempt. If Nirvani answers that it did not confirm it, or that it stored the post as something other than scheduled, check `nirvani_blog_posts_list` before doing anything else, and do not create the post again.
 
