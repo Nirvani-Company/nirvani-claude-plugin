@@ -4,6 +4,13 @@ All notable changes to the Nirvani plugin for Claude are recorded here. The form
 
 Each release section is headed `## [x.y.z] - YYYY-MM-DD`. The newest release comes first and must match the `version` in `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`; CI enforces it.
 
+## [1.7.0] - 2026-12-01
+
+### Added
+
+- The `first-run` slash command, 26 in all, with its Gemini CLI command. It is the place to start on a newly connected workspace: it reads contacts, the pipeline, the calendar, conversations waiting on a reply, money owed and which automations are on, then names the three most useful things to do next, each with the sentence that starts it. Reads only.
+- The connector now has a page of every playbook with a copy-ready sentence for each, at `https://mcp.nirvani.ai/playbooks`. The README links it.
+
 ## [1.6.0] - 2026-12-01
 
 ### Added
@@ -103,6 +110,7 @@ First public release.
 - Marketplace manifest, so Claude Code installs the plugin straight from this repository.
 - Listing icon, privacy policy link, security policy, support routes and release automation.
 
+[1.7.0]: https://github.com/Nirvani-Company/nirvani-claude-plugin/releases/tag/nirvani--v1.7.0
 [1.6.0]: https://github.com/Nirvani-Company/nirvani-claude-plugin/releases/tag/nirvani--v1.6.0
 [1.5.0]: https://github.com/Nirvani-Company/nirvani-claude-plugin/releases/tag/nirvani--v1.5.0
 [1.4.0]: https://github.com/Nirvani-Company/nirvani-claude-plugin/releases/tag/nirvani--v1.4.0

@@ -21,7 +21,7 @@ This is the core skill. It holds the rules that apply everywhere. Load the topic
 
 The plugin's slash commands run the common workflows end to end (morning brief, end of day, inbox, review replies, new lead, new client, contact, deal desk, book, after call, invoice, quote to cash, cash, no-shows, win back, pipeline review, week review, owner report, content, clean-up, setup check, automations, team access review, cleanup duplicates, month close). When a request matches one, follow that command's steps.
 
-The connector serves the same 25 workflows itself, so they also work where this plugin's commands are not installed. `nirvani_playbook` is a read tool: with no name it lists the playbooks with what each one needs, and with a name (for example morning brief or quote to cash, in any spelling) and what the user gave as input it returns the steps, which name the tools to run and where to stop for the user's yes. Reading a playbook changes nothing. When a command file is loaded, follow the command; otherwise get the playbook.
+The connector serves the same 26 workflows itself, so they also work where this plugin's commands are not installed. `nirvani_playbook` is a read tool: with no name it lists the playbooks with what each one needs, and with a name (for example morning brief or quote to cash, in any spelling) and what the user gave as input it returns the steps, which name the tools to run and where to stop for the user's yes. Reading a playbook changes nothing. When a command file is loaded, follow the command; otherwise get the playbook.
 
 ## Start every task from an id
 
