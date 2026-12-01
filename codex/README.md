@@ -27,8 +27,8 @@ If your Codex version refuses the `url` key or has no `mcp login`, update Codex;
 ### Which address
 
 - `?toolsets=core` is the everyday set, under 40 tools: contacts, deals, tasks, conversations, the calendar and the five everyday reports. It is the address to start with.
-- Join more areas with commas, such as `?toolsets=core,money`. The areas are sales, inbox, scheduling, money, records, marketing, setup, reports and automations.
-- Leave the parameter out for all 154 tools.
+- Join more areas with commas, such as `?toolsets=core,money`. The areas are sales, inbox, scheduling, money, records, marketing, setup, admin, reports and automations. The admin area holds the owner controls, which answer a workspace admin only.
+- Leave the parameter out for all 201 tools.
 - `?mode=read` lists the read tools only.
 
 Toolsets and `mode=read` are a convenience filter on what this connection lists, not an access control. The same sign-in works on the plain address. For a connection that must not write, leave write access off at sign-in.
@@ -45,7 +45,7 @@ bearer_token_env_var = "NIRVANI_CONNECTION_KEY"
 
 ## 2. Add the guidance
 
-[AGENTS.md](AGENTS.md) in this folder holds the Nirvani core rules: ids come from lookup tools, confirm before any write, one yes per item, a message is drafted and shown before it is sent, destructive and admin only tools are named as such, and amounts are never summed across currencies. It also tells Codex to call `nirvani_playbook` for the 22 ready-made workflows.
+[AGENTS.md](AGENTS.md) in this folder holds the Nirvani core rules: ids come from lookup tools, confirm before any write, one yes per item, a message is drafted and shown before it is sent, destructive and admin only tools are named as such, a bulk change starts as a dry run and takes 50 records at most, and amounts are never summed across currencies. It also tells Codex to call `nirvani_playbook` for the 25 ready-made workflows.
 
 Codex reads `AGENTS.md` from the project it is working in, not from this repository. That is why the file sits in this folder and not at the repository root: a root `AGENTS.md` here would only instruct agents that work on this repository's own files. Add the rules where you use Codex:
 

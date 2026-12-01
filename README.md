@@ -4,11 +4,11 @@
 
 # Nirvani for Claude
 
-Run your Nirvani workspace from Claude in plain language. Find and update contacts, move deals through pipelines, check calendar availability and book appointments, read conversations, and send SMS or email to a contact. Create and send invoices and estimates, draft social and blog posts, ask for reports on cash, revenue, pipeline, deal owners, the team, lead sources, unanswered conversations and no-shows, and let a workspace admin switch on automations that follow up for you. Every action runs as you, inside the workspace you choose, with the permissions you grant at sign-in.
+Run your Nirvani workspace from Claude in plain language. Find and update contacts, move deals through pipelines, check calendar availability and book appointments, read conversations, and send SMS or email to a contact. Create and send invoices and estimates, draft social and blog posts, ask for reports on cash, revenue, subscriptions, pipeline, deal owners, the team, lead sources, unanswered conversations, no-shows, calendar utilisation and tasks completed, and let a workspace admin run the owner controls: the team's access, pipelines, calendars, and the automations that follow up for you. Every action runs as you, inside the workspace you choose, with the permissions you grant at sign-in.
 
-This repository is the official Claude plugin for Nirvani. It connects Claude to the Nirvani remote MCP server at `https://mcp.nirvani.ai/mcp` and adds twenty-two slash commands for the daily workflows, eight skills that teach Claude each area of the workspace, and four agents that only read, for heavier analysis. All of it is plain markdown: no code runs on your machine.
+This repository is the official Claude plugin for Nirvani. It connects Claude to the Nirvani remote MCP server at `https://mcp.nirvani.ai/mcp` and adds twenty-five slash commands for the daily workflows, eight skills that teach Claude each area of the workspace, and four agents that only read, for heavier analysis. All of it is plain markdown: no code runs on your machine.
 
-Not on Claude? The same repository carries packages for Gemini CLI, Codex, Cursor and VS Code, and the connector serves the same 22 workflows to any MCP client. See [Use with other AI clients](#use-with-other-ai-clients).
+Not on Claude? The same repository carries packages for Gemini CLI, Codex, Cursor and VS Code, and the connector serves the same 25 workflows to any MCP client. See [Use with other AI clients](#use-with-other-ai-clients).
 
 [![CI](https://github.com/Nirvani-Company/nirvani-claude-plugin/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Nirvani-Company/nirvani-claude-plugin/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-informational.svg)](LICENSE)
@@ -45,6 +45,9 @@ In Claude Code, type the command. Everywhere else, ask for the same thing in pla
 | `/nirvani:automations` | All seven automations in one table, and a guided switch-on for a workspace admin that walks the checks, shows the preview (for the invoice chaser, how many overdue invoices get a reminder at the next run), and uses your own message text. |
 | `/nirvani:content <topic>` | A social post and a blog post drafted from your brief and saved as drafts. Never publishes. Schedules the blog post only when you ask for that and confirm the exact time. |
 | `/nirvani:setup-check` | Who you are connected as, which areas the workspace has not granted, your calendars, pipelines, team, phone numbers and custom fields, and what is missing. Reads only. |
+| `/nirvani:team-access-review [focus]` | Who on the team can see and do what: every member's role and permission switches side by side, what stands out, and a numbered plan of suggested changes. For a workspace admin. Reads only. |
+| `/nirvani:cleanup-duplicates [name, email or phone]` | Contacts that are likely the same person, shown pair by pair. On your yes for one pair, the missing details and tags are copied onto the contact you keep. There is no merge: the other contact's history stays where it is, and deleting it is a separate, permanent step for a workspace admin. |
+| `/nirvani:month-close [days]` | The month closed on one page: revenue collected and refunds, recurring revenue with new, cancelled and past-due subscriptions, what is overdue, and up to five next steps. Reads only. |
 
 ### Skills
 
@@ -52,13 +55,13 @@ Claude loads these by topic, so it knows the tools, the lookups and the pitfalls
 
 | Skill | Covers |
 | --- | --- |
-| `nirvani-workspace` | The core rules: find the id first, confirm before any change, writes that are sent once, do not disturb, error answers. |
-| `nirvani-sales` | Contacts, deals, tasks, businesses and followers. |
-| `nirvani-inbox` | Conversations, sending, do not disturb, scheduled messages, call recordings and transcripts. |
-| `nirvani-scheduling` | Calendars, free slots, booking, blocked time, appointment notes and no-shows. |
-| `nirvani-billing` | Invoices, estimates, recurring invoices, payments, products, coupons and documents. |
-| `nirvani-marketing` | Social posts, blog posts and scheduling one, media, trigger links, funnels, surveys, forms and email campaigns. |
-| `nirvani-reports` | The eight reports: what each number means and its stated limits. |
+| `nirvani-workspace` | The core rules: find the id first, confirm before any change, writes that are sent once, do not disturb, error answers. Also the owner controls for a workspace admin: the team, pipelines, tags, custom fields and custom values. |
+| `nirvani-sales` | Contacts, deals, tasks, businesses, followers, a contact's timeline, links between records and the bulk tools. |
+| `nirvani-inbox` | Conversations, sending a message or a saved email template, do not disturb, scheduled messages, call recordings and transcripts. |
+| `nirvani-scheduling` | Calendars and their setup, free slots, booking, blocked time, appointment notes, no-shows and calendar utilisation. |
+| `nirvani-billing` | Invoices, estimates, recurring invoices, payments, subscriptions, orders and fulfilment, products and prices, coupons and documents. |
+| `nirvani-marketing` | Social posts, blog posts and scheduling one, media, trigger links, funnels, surveys, forms, email campaigns, and the social and campaign statistics. |
+| `nirvani-reports` | The eleven reports: what each number means and its stated limits. |
 | `nirvani-automations` | The seven automations: what each does, its safeguards, and the status-then-settings flow. |
 
 ### Agents
@@ -79,6 +82,7 @@ Four agents that only read, for heavier jobs. Each reads, analyses and reports b
 - A send or a new task is attempted once. When Nirvani does not confirm it, Claude checks before trying again, so nothing goes out twice.
 - Drafts are labelled drafts. Claude does not make up customer details, amounts or message text and present them as yours.
 - Tools that are destructive or for a workspace admin only are named as such before they are used.
+- A bulk change starts as a dry run that changes nothing. You see every record it would touch, 50 at most, before the real run.
 - When a change you confirm can set off an automation that reaches a customer (a new contact with speed to lead on, a deal marked won with won deal invoicing on, an appointment marked showed or no-show), Claude says so in the plan before you say yes.
 - When your workspace has not granted an area, Claude says so and carries on with the rest.
 - Every report number comes with its limit. "Waiting" means the newest message is from the contact, not that nobody replied.
@@ -110,11 +114,11 @@ Add Nirvani as a connector: open **Settings**, then **Connectors**, choose **Add
 
 The Nirvani server at `https://mcp.nirvani.ai/mcp` works with any client that supports remote MCP. This repository also carries a package for four of them, so the same guidance reaches models that are not Claude. Each package is a server address plus text files; none runs code on your machine.
 
-Every package rests on the same two things. The **core rules** come from one file, [rules/nirvani-rules.md](rules/nirvani-rules.md), and each client's copy holds it word for word (the repository checks fail when one differs). The **22 workflows** come from the connector's `nirvani_playbook` tool, so no client needs this plugin's commands.
+Every package rests on the same two things. The **core rules** come from one file, [rules/nirvani-rules.md](rules/nirvani-rules.md), and each client's copy holds it word for word (the repository checks fail when one differs). The **25 workflows** come from the connector's `nirvani_playbook` tool, so no client needs this plugin's commands.
 
 | Client | What it installs | How to install | Verification status |
 | --- | --- | --- | --- |
-| Gemini CLI | An extension: the Nirvani server, the core rules as its context file (`GEMINI.md`), and 22 commands named like the Claude ones (`/nirvani:morning-brief` and so on) that each fetch the matching playbook. | `gemini extensions install https://github.com/Nirvani-Company/nirvani-claude-plugin`, then `/mcp auth nirvani` to sign in. | Format confirmed against the Gemini CLI documentation and source on 2026-11-30 (`gemini-extension.json`, `httpUrl`, `contextFileName`, TOML commands under `commands/`). Not installed or run by us. |
+| Gemini CLI | An extension: the Nirvani server, the core rules as its context file (`GEMINI.md`), and 25 commands named like the Claude ones (`/nirvani:morning-brief` and so on) that each fetch the matching playbook. | `gemini extensions install https://github.com/Nirvani-Company/nirvani-claude-plugin`, then `/mcp auth nirvani` to sign in. | Format confirmed against the Gemini CLI documentation and source on 2026-11-30 (`gemini-extension.json`, `httpUrl`, `contextFileName`, TOML commands under `commands/`). Not installed or run by us. |
 | Codex | The Nirvani server entry for `~/.codex/config.toml`, and an `AGENTS.md` with the core rules to add to your own project. | [codex/README.md](codex/README.md) | Config keys and commands confirmed against the Codex source on 2026-11-30. Where Codex reads `AGENTS.md` from was not checked again. Not run by us. |
 | Cursor | The server entry for `.cursor/mcp.json`, and a rule file for `.cursor/rules`. | [clients/README.md](clients/README.md#cursor) | Unverified: built from a search summary of Cursor's documentation, which could not be reached. Not run by us. |
 | VS Code (GitHub Copilot) | The server entry for `.vscode/mcp.json`, and the core rules for your instructions file. | [clients/README.md](clients/README.md#vs-code-github-copilot) | Server entry confirmed against the VS Code documentation source on 2026-11-30. The instructions file location is unverified. Not run by us. |
@@ -160,21 +164,21 @@ Before any change, Claude states exactly what will change and asks you to confir
 
 ## Tools
 
-The connector exposes 154 tools: 79 read tools that never change data, and 75 write tools that change customer records, send real messages, or bill customers.
+The connector exposes 201 tools: 92 read tools that never change data, and 109 write tools that change customer records, send real messages, bill customers, or change how the workspace is set up.
 
 The tables below group the tools by area. The **Type** column says what each tool is:
 
 - **Read**: never changes data.
 - **Write**: creates or changes something.
-- **destructive**: the write overwrites or removes something, switches something on that keeps acting, or sends something that cannot be recalled. 52 of the 75 write tools carry this mark.
-- **admin only**: only a workspace admin can run it. Any other member is refused before anything changes. 13 write tools carry this mark. `nirvani_whoami` shows your role.
+- **destructive**: the write overwrites or removes something, switches something on that keeps acting, or sends something that cannot be recalled. 82 of the 109 write tools carry this mark.
+- **admin only**: only a workspace admin can run it. Any other member is refused before anything changes. 36 write tools carry this mark, and [Owner controls](#owner-controls-what-needs-a-workspace-admin) lists them. `nirvani_whoami` shows your role.
 
 ### Workspace and contacts
 
 | Tool | Type | What it does |
 | --- | --- | --- |
 | `nirvani_whoami` | Read | Show which Nirvani workspace and user this connection acts as, and what it is allowed to do. |
-| `nirvani_playbook` | Read | Get the ready-made, step-by-step playbook for a common job, such as a morning brief, inbox triage, a new lead, quote to cash or an owner report. Without a name it lists the 22 playbooks. Reading one changes nothing. |
+| `nirvani_playbook` | Read | Get the ready-made, step-by-step playbook for a common job, such as a morning brief, inbox triage, a new lead, quote to cash or an owner report. Without a name it lists the 25 playbooks. Reading one changes nothing. |
 | `nirvani_contacts_search` | Read | Find contacts by name, email, phone, or company. |
 | `nirvani_contact_get` | Read | Read one contact's full profile by contact id. |
 | `nirvani_contact_find_duplicate` | Read | Check whether a contact with this email or phone already exists, before creating one. |
@@ -187,6 +191,9 @@ The tables below group the tools by area. The **Type** column says what each too
 | `nirvani_object_record_get` | Read | Read one record of an object by id, with its field values, owners, and followers. |
 | `nirvani_workflows_list` | Read | List the workspace's automation workflows with their ids and whether they are published. |
 | `nirvani_campaigns_list` | Read | List the workspace's campaigns with their ids. Campaigns are the older kind of automation; most workspaces automate with workflows instead. |
+| `nirvani_contact_timeline` | Read | Show one contact's history in date order, newest first: messages, appointments, notes, tasks, deals and invoices in one list. |
+| `nirvani_associations_list` | Read | List the kinds of link the workspace has between records, such as between a contact and a custom object, with the two kinds of record each one joins. |
+| `nirvani_record_relations_list` | Read | List the links one record has to other records: a contact's, a deal's or a custom object record's. |
 | `nirvani_contact_create` | Write | Create a new contact. |
 | `nirvani_contact_update` | Write, destructive | Change fields on an existing contact. Overwrites the fields you pass. |
 | `nirvani_contact_add_tags` | Write | Add one or more tags to a contact. |
@@ -207,6 +214,13 @@ The tables below group the tools by area. The **Type** column says what each too
 | `nirvani_business_update` | Write, destructive | Change a business's name, contact details, or address. Overwrites the fields you pass. |
 | `nirvani_object_record_create` | Write | Create a record of an object, such as a business or one of the workspace's custom objects, from its field values. |
 | `nirvani_object_record_update` | Write, destructive | Change field values on an existing record of an object. Overwrites the values you pass. |
+| `nirvani_contacts_bulk_update` | Write, destructive | Set the owner, the lead source or custom field values on up to 50 contacts in one step. The values the contacts had are overwritten. It defaults to a dry run that changes nothing and lists what would change; the real run needs the token and the count the dry run returned. It never changes a name, an email, a phone number or tags. |
+| `nirvani_contacts_bulk_workflow_add` | Write, destructive | Enroll up to 50 contacts in one automation workflow in one step. The workflow then runs its steps for each of them, which can message every one of those contacts. It defaults to a dry run that changes nothing and lists what would change; the real run needs the token and the count the dry run returned. |
+| `nirvani_contact_business_link` | Write, destructive | Put a contact on a business (company), so the business lists it as one of its people. A contact is on one business at a time, so a link to another business replaces the one it had. |
+| `nirvani_contact_business_unlink` | Write, destructive | Take a contact off the business (company) it is on. The contact and the business both stay as they are. |
+| `nirvani_object_record_delete` | Write, destructive, admin only | Delete one record of an object, such as a business or a custom object record. It is gone for good and cannot be restored. |
+| `nirvani_record_relation_create` | Write, admin only | Link two records with one of the workspace's kinds of link, such as a contact with a custom object record. |
+| `nirvani_record_relation_delete` | Write, destructive, admin only | Remove one link between two records. |
 
 ### Deals and tasks
 
@@ -227,6 +241,10 @@ The tables below group the tools by area. The **Type** column says what each too
 | `nirvani_contact_task_complete` | Write | Mark a contact's task as done, or reopen it. |
 | `nirvani_contact_task_update` | Write, destructive | Change a contact's task: its title, details, due date, or the team member who owns it. |
 | `nirvani_contact_task_delete` | Write, destructive | Delete one follow-up task from a contact. The task cannot be restored. |
+| `nirvani_opportunities_bulk_update` | Write, destructive | Move up to 50 deals to one stage, set one status on them, or both, in one step. It defaults to a dry run that changes nothing and lists what would change; the real run needs the token and the count the dry run returned. Marking deals won can start the workspace's automations for won deals. |
+| `nirvani_pipeline_create` | Write, admin only | Create a sales pipeline with its stages. |
+| `nirvani_pipeline_update` | Write, destructive, admin only | Rename a sales pipeline, or rename, add and remove its stages. A stage that holds a deal cannot be removed. |
+| `nirvani_pipeline_delete` | Write, destructive, admin only | Delete an empty sales pipeline. It is gone for good and cannot be restored. |
 
 ### Conversations
 
@@ -237,10 +255,13 @@ The tables below group the tools by area. The **Type** column says what each too
 | `nirvani_call_recording_get` | Read | Check whether a call in a conversation has a recording, with the recording's format and size. The audio itself is not returned. |
 | `nirvani_call_transcript_get` | Read | Read the transcript of a recorded call sentence by sentence, with the time and audio channel of each sentence. |
 | `nirvani_email_templates_list` | Read | List the workspace's email templates and template folders with their ids. |
+| `nirvani_message_get` | Read | Read one message by id: its direction, channel, delivery status and, when it failed, the reason given. |
 | `nirvani_message_send` | Write, destructive | Send an SMS or email to a contact from the workspace. The message is delivered to the contact and cannot be recalled. It is sent once and never repeated automatically. |
 | `nirvani_message_schedule_cancel` | Write, destructive | Cancel a text or an email that is scheduled to go out later, so it is not sent. The cancel cannot be undone. |
 | `nirvani_conversation_update` | Write | Mark a conversation read or unread, or add or remove its star. Nothing else about the conversation changes. |
 | `nirvani_inbound_message_add` | Write, destructive | Put a message or call that a contact sent on record in their conversation, such as one that arrived outside Nirvani. Nothing is sent to the contact. The entry cannot be removed, and automations that run when a customer replies may start. |
+| `nirvani_message_send_template` | Write, destructive | Send one of the workspace's saved email templates to a contact by email. The email is delivered to the contact and cannot be recalled. It is sent once and never repeated automatically. A template that holds a merge field is refused, because the field would reach the contact unfilled. |
+| `nirvani_conversation_delete` | Write, destructive, admin only | Delete a conversation with every message in it. It is gone for good and cannot be restored. |
 
 ### Calendars and appointments
 
@@ -254,6 +275,7 @@ The tables below group the tools by area. The **Type** column says what each too
 | `nirvani_contact_appointments_list` | Read | List every appointment one contact has had or has booked, newest first. |
 | `nirvani_appointment_notes_list` | Read | Read the notes on one appointment, with who wrote each and when. |
 | `nirvani_blocked_slots_list` | Read | List the blocked time on a calendar, a team member, or a calendar group in a date range: the stretches in which no appointment can be booked. |
+| `nirvani_calendar_get` | Read | Read one booking calendar's setup: whether it is active, its appointment length, its team members and its opening hours. |
 | `nirvani_appointment_book` | Write | Book an appointment for a contact on a calendar. |
 | `nirvani_appointment_update` | Write, destructive | Reschedule an appointment, or change its status to confirmed, cancelled, showed, or no-show. |
 | `nirvani_appointment_note_create` | Write | Add a plain text note to an appointment. |
@@ -261,6 +283,9 @@ The tables below group the tools by area. The **Type** column says what each too
 | `nirvani_appointment_note_delete` | Write, destructive | Delete one note from an appointment. The note cannot be restored. |
 | `nirvani_blocked_slot_create` | Write, destructive | Block a stretch of time on one calendar or for one team member, so no appointment can be booked in it. |
 | `nirvani_appointment_delete` | Write, destructive, admin only | Delete an appointment or a blocked slot from the calendar. It is gone for good and cannot be restored. Deleting a repeating series removes every occurrence. |
+| `nirvani_calendar_create` | Write, admin only | Create a booking calendar with its appointment length, opening hours and team. It is created inactive unless you ask for it active, so nobody can book on it before it has been checked. |
+| `nirvani_calendar_update` | Write, destructive, admin only | Change a booking calendar: its name, whether it is active, its appointment length, its opening hours or its team. What people can book changes straight away. |
+| `nirvani_calendar_delete` | Write, destructive, admin only | Delete a booking calendar. It is gone for good and cannot be restored. The calendar has to be inactive first, and one with an appointment in the next 12 months is refused. |
 
 ### Invoices, estimates and payments
 
@@ -276,6 +301,7 @@ The tables below group the tools by area. The **Type** column says what each too
 | `nirvani_subscription_get` | Read | Read one subscription by id: its amount, status, payer, and what it was bought through. |
 | `nirvani_orders_list` | Read | List orders placed through the workspace's checkouts and stores, with amount, status, and buyer. |
 | `nirvani_order_get` | Read | Read one order by id: what was bought, the amounts, status, and buyer. |
+| `nirvani_order_fulfillments_list` | Read | List what has been fulfilled on one order: which items went out, when, and the carrier and tracking number. |
 | `nirvani_invoice_create` | Write | Create a draft invoice for a contact with line items, a due date, and an optional discount. Nothing is sent and nobody is charged. |
 | `nirvani_invoice_update` | Write, destructive | Change a draft invoice: its name, line items, dates, discount, or terms. Only a draft can be edited; an invoice that was already sent is refused. |
 | `nirvani_invoice_send` | Write, destructive | Send an invoice to its contact by email, text, or both, with a link to pay it. The customer receives it and it cannot be recalled. |
@@ -288,6 +314,8 @@ The tables below group the tools by area. The **Type** column says what each too
 | `nirvani_invoice_schedule_create` | Write | Create a recurring invoice for a contact: line items billed every set number of days, weeks, months, or years. It is saved as a draft and sends nothing until it is started. |
 | `nirvani_invoice_schedule_start` | Write, destructive | Start a draft recurring invoice. From its start date the customer is sent an invoice on every cycle until it ends or is cancelled. |
 | `nirvani_invoice_schedule_cancel` | Write, destructive | Cancel a recurring invoice so it sends no further invoices. Invoices it already sent stay as they are. |
+| `nirvani_estimate_delete` | Write, destructive | Delete an estimate (quote). It is gone for good and cannot be restored. A draft that was never sent can be deleted by any member with write access; one the customer already received, by a workspace admin only. |
+| `nirvani_order_fulfillment_create` | Write, destructive | Mark items of an order as fulfilled, with the carrier and tracking number when there is one. No tool here takes a fulfilment back. The customer is not notified by it. |
 
 ### Products, coupons and documents
 
@@ -304,6 +332,9 @@ The tables below group the tools by area. The **Type** column says what each too
 | `nirvani_coupon_create` | Write | Create a discount coupon: a code customers enter at checkout for a percentage or a fixed amount off, from a start date and optionally until an end date. |
 | `nirvani_document_send` | Write, destructive | Send a document or contract to its recipients by email for review and signature. The recipients receive it and it cannot be recalled. |
 | `nirvani_document_template_send` | Write, destructive | Create a document from a template for a contact and send it to them by email. The contact receives it and it cannot be recalled. |
+| `nirvani_price_update` | Write, destructive, admin only | Change a price's name or amount. The old amount is overwritten. The new amount applies to what is sold from now on. |
+| `nirvani_price_delete` | Write, destructive, admin only | Delete one price from a product. The price is gone for good and cannot be restored. |
+| `nirvani_product_delete` | Write, destructive, admin only | Delete a product with all of its prices. They are gone for good and cannot be restored. |
 
 ### Marketing and content
 
@@ -322,11 +353,19 @@ The tables below group the tools by area. The **Type** column says what each too
 | `nirvani_surveys_list` | Read | List the workspace's surveys with their ids. |
 | `nirvani_survey_submissions_list` | Read | Read what people answered on the workspace's surveys, newest first, with each submitter's contact id and answers. |
 | `nirvani_email_campaigns_list` | Read | List the workspace's email campaigns (bulk email sends) with their status: draft, scheduled, sent, paused and so on. |
+| `nirvani_social_stats` | Read | Show how the workspace's connected social accounts did over the last days: posts, reach, engagement and followers. |
+| `nirvani_email_campaign_stats` | Read | Show how one email campaign did: how many were sent, delivered, opened and clicked, and how many bounced or unsubscribed. |
 | `nirvani_social_post_create` | Write, destructive | Create a social media post for the workspace's connected accounts: saved as a draft by default, scheduled for a set time, or published right away. A published post is public and cannot be recalled with these tools. |
 | `nirvani_blog_post_create` | Write, destructive | Create a post on one of the workspace's blog sites: saved as a draft by default, or published right away. A published post is public on the blog. |
-| `nirvani_blog_post_schedule` | Write, destructive | Create a post on one of the workspace's blog sites that goes public on its own at a set future time. From that time on the post is public on the blog, and no tool here cancels or moves the schedule. |
+| `nirvani_blog_post_schedule` | Write, destructive | Create a post on one of the workspace's blog sites that goes public on its own at a set future time. From that time on the post is public on the blog. Until then `nirvani_blog_post_unschedule` takes it back to a draft; no tool here moves the time. |
 | `nirvani_media_upload` | Write | Add a file to the workspace's media library, from a public https link or from the file's own bytes: an image, video, audio file or PDF. No tool here removes a file again. |
-| `nirvani_trigger_link_create` | Write | Create a trigger link: a tracked link for messages that leads to an address and can start an automation when clicked. No tool here removes a trigger link again. |
+| `nirvani_trigger_link_create` | Write | Create a trigger link: a tracked link for messages that leads to an address and can start an automation when clicked. |
+| `nirvani_social_post_update` | Write, destructive | Change the text of a draft or scheduled social post, or move the time a scheduled post goes out. A post that already went out is refused. |
+| `nirvani_social_post_delete` | Write, destructive, admin only | Delete a social post from the workspace. It is gone for good and cannot be restored. A scheduled post then does not go out. A post that already went out may stay on the social network itself. |
+| `nirvani_blog_post_update` | Write, destructive | Change an existing blog post: its title, body, short description or cover image. A published post changes on the public blog straight away. |
+| `nirvani_blog_post_unschedule` | Write, destructive | Take a scheduled blog post back to a draft, so it does not go public at its set time. |
+| `nirvani_trigger_link_update` | Write, destructive, admin only | Change a trigger link's name or the address it leads to. |
+| `nirvani_trigger_link_delete` | Write, destructive, admin only | Delete a trigger link. It is gone for good and cannot be restored. |
 
 ### Workspace setup
 
@@ -336,14 +375,30 @@ The tables below group the tools by area. The **Type** column says what each too
 | `nirvani_custom_fields_list` | Read | List the workspace's own contact and deal fields with their ids, types, and allowed options. |
 | `nirvani_custom_values_list` | Read | List the workspace's custom values, the shared merge fields such as the office phone or booking link that messages and templates fill in. |
 | `nirvani_phone_numbers_list` | Read | List the phone numbers the workspace owns, with what each can do (text, picture messages, calls) and which one is the default. |
+| `nirvani_workspace_profile` | Read | Read the workspace's own profile: its name, address, phone, email, website and timezone, and the business details on record. No tool changes it. |
 | `nirvani_tag_create` | Write | Create a tag in the workspace, so it can be put on contacts and used by automations. |
 | `nirvani_tag_delete` | Write, destructive, admin only | Delete a tag from the workspace. The tag comes off every contact that has it and cannot be restored; automations keyed on it stop matching. |
-| `nirvani_custom_field_create` | Write, destructive, admin only | Create a custom field on contacts or deals: text, long text, number, decimal, money, phone or date, or a field with choices (dropdown, radio, checkbox or multi-select) with its options. No tool here removes a field or changes its type or its options afterwards, so it is permanent. |
+| `nirvani_custom_field_create` | Write, destructive, admin only | Create a custom field on contacts or deals: text, long text, number, decimal, money, phone or date, or a field with choices (dropdown, radio, checkbox or multi-select) with its options. No tool here changes a field's type or its options afterwards. |
 | `nirvani_custom_value_update` | Write, destructive, admin only | Change a custom value, the shared merge field that messages, templates and automations fill in. The old value is overwritten everywhere it is used, straight away. |
+| `nirvani_tag_update` | Write, destructive, admin only | Rename a tag in the workspace. |
+| `nirvani_custom_field_update` | Write, destructive, admin only | Rename a custom field on contacts or deals, or change its placeholder. |
+| `nirvani_custom_field_delete` | Write, destructive, admin only | Delete a custom field from contacts or deals. The field and the value it holds on every record are gone for good and cannot be restored. |
+| `nirvani_custom_value_create` | Write, admin only | Create a custom value: a shared merge field that messages, templates and automations fill in. |
+| `nirvani_custom_value_delete` | Write, destructive, admin only | Delete a custom value. It is gone for good and cannot be restored. |
+
+### Team and access
+
+Owner controls for the team. All three answer a workspace admin only, the read included.
+
+| Tool | Type | What it does |
+| --- | --- | --- |
+| `nirvani_team_list` | Read | List the workspace's team members with each one's role and every permission switch on their user: what they may see and do in the workspace. Only a workspace admin can read it. Sign-in details are never part of the answer. |
+| `nirvani_team_member_update` | Write, destructive, admin only | Change a team member's role or permission switches in the workspace. What they can see and do there changes straight away. It never sets an email or any sign-in detail, and it refuses agency staff, a user in more than one workspace, and your own user. |
+| `nirvani_team_member_remove` | Write, destructive, admin only | Remove a team member. Their user is deleted for good and cannot be restored. What they owned stays and is no longer assigned to anyone who can sign in. Agency staff, your own user, and a user in more than one workspace are refused. |
 
 ### Reports
 
-Eight read-only summaries that any member can ask for: cash, revenue, the pipeline, the pipeline per deal owner, the work per team member, lead sources, unanswered conversations and no-shows. Amounts are totalled per currency and never across currencies. None of them returns message or note text, and a report that could not read everything says what it left out.
+Eleven read-only summaries that any member can ask for: cash, revenue, subscriptions, the pipeline, the pipeline per deal owner, the work per team member, tasks completed, lead sources, unanswered conversations, no-shows and calendar utilisation. Amounts are totalled per currency and never across currencies. None of them returns message or note text, and a report that could not read everything says what it left out.
 
 | Tool | Type | What it does |
 | --- | --- | --- |
@@ -355,6 +410,9 @@ Eight read-only summaries that any member can ask for: cash, revenue, the pipeli
 | `nirvani_lead_source_report` | Read | Summarize where new contacts came from: contacts added over the last days grouped by source, and per source how many now have an open deal or a won deal, with the won value. |
 | `nirvani_unanswered_report` | Read | Summarize the conversations whose newest message is from the contact: how many, how long ago that message came, and the longest waiting with contact, channel and conversation id. Calls, reviews and comments, and conversations with only an automated reply so far, are counted apart. Message text is not included. |
 | `nirvani_no_show_report` | Read | Summarize appointment attendance over the last days: per calendar and overall, how many appointments showed, were no-shows, were cancelled, were completed or were never marked, the no-show rate, and the no-show appointments with contact id, calendar and start time. |
+| `nirvani_subscription_report` | Read | Summarize the subscriptions customers pay on a repeating basis, per currency: how many are active and what they bill, how many are new, cancelled and past due, and the past-due ones with payer. |
+| `nirvani_tasks_completed_report` | Read | Summarize the follow-up tasks finished over the last days: how many, per team member, and the tasks themselves with contact and owner. |
+| `nirvani_calendar_utilisation_report` | Read | Summarize how full the booking calendars are over the coming days: booked time against the time still open per calendar, and booked time per team member. |
 
 ### Automations
 
@@ -412,41 +470,67 @@ A workspace admin goes through these before switching any automation on. The `/n
 | `nirvani_speed_to_lead_status` | Read | Show whether new contacts get one first email within minutes, exactly which contacts would be messaged next, and which are skipped and why. |
 | `nirvani_speed_to_lead_settings` | Write, destructive, admin only | Turn the first email to new contacts on or off, and set its text and sending hours. When on, real emails go to customers. |
 
+### Owner controls: what needs a workspace admin
+
+36 write tools answer a workspace admin only. Any other member is refused before anything changes, and there is no other route to the same change. They fall into six groups:
+
+- **Team:** `nirvani_team_member_update`, `nirvani_team_member_remove`. The read tool `nirvani_team_list` also answers an admin only, because it shows every member's permission switches.
+- **Pipelines and calendars:** `nirvani_pipeline_create`, `nirvani_pipeline_update`, `nirvani_pipeline_delete`, `nirvani_calendar_create`, `nirvani_calendar_update`, `nirvani_calendar_delete`.
+- **Workspace setup:** `nirvani_tag_update`, `nirvani_tag_delete`, `nirvani_custom_field_create`, `nirvani_custom_field_update`, `nirvani_custom_field_delete`, `nirvani_custom_value_create`, `nirvani_custom_value_update`, `nirvani_custom_value_delete`, `nirvani_trigger_link_update`, `nirvani_trigger_link_delete`.
+- **Prices and products:** `nirvani_price_update`, `nirvani_price_delete`, `nirvani_product_delete`.
+- **Permanent deletes and record links:** `nirvani_contact_delete`, `nirvani_opportunity_delete`, `nirvani_appointment_delete`, `nirvani_conversation_delete`, `nirvani_social_post_delete`, `nirvani_object_record_delete`, `nirvani_record_relation_create`, `nirvani_record_relation_delete`.
+- **Automation settings:** the seven settings tools under [Automations](#automations).
+
+One more case: `nirvani_estimate_delete` lets any member with write access delete a draft, and only a workspace admin delete an estimate the customer already received.
+
+The team tools never set an email or any sign-in detail. They refuse agency staff, a user who is in more than one workspace, and your own user.
+
+### Bulk tools: a dry run first, 50 at most
+
+Three tools change many records in one step: `nirvani_contacts_bulk_update` (owner, lead source or custom field values), `nirvani_contacts_bulk_workflow_add` (enroll contacts in one workflow) and `nirvani_opportunities_bulk_update` (stage, status or both).
+
+- **Dry run by default.** Called plainly, each one changes nothing and returns the records that would change, with the count.
+- **50 records a call, at most.**
+- **The real run is tied to what you saw.** It needs the token and the count the dry run returned. The token lasts 15 minutes and works once. When the records or the values differ from the dry run, the call is refused and nothing changes.
+- **Each record is written once.** The answer lists every record that failed or got no clear answer. Nothing is sent again.
+
+`nirvani_contacts_bulk_tag` is the older bulk tool and works differently: it takes up to 100 contacts and has no dry run, so Claude reads the full contact list back before you say yes.
+
 ### What no tool does, and what can be removed
 
-No tool charges a card. Invoices and estimates are created as drafts and reach the customer only through a send tool (`nirvani_invoice_send`, `nirvani_estimate_send`) or through `nirvani_invoice_text2pay`, which creates and sends in one step. A recorded payment is money already received. A recurring invoice sends nothing until it is started, and the invoice automations send nothing until a workspace admin switches them on.
+No tool charges a card, takes a new payment or issues a refund. No tool handles a team member's sign-in details. Invoices and estimates are created as drafts and reach the customer only through a send tool (`nirvani_invoice_send`, `nirvani_estimate_send`) or through `nirvani_invoice_text2pay`, which creates and sends in one step. A recorded payment is money already received. A recurring invoice sends nothing until it is started, and the invoice automations send nothing until a workspace admin switches them on.
 
 These records can be removed, and a removal cannot be undone:
 
-- By any member with write access: a note or a task on a contact, a note on an appointment, and an invoice draft that was never sent (`nirvani_invoice_void` discards it).
-- By a workspace admin only: a contact, a deal, a tag, and an appointment or blocked time.
+- By any member with write access: a note or a task on a contact, a note on an appointment, an invoice draft that was never sent (`nirvani_invoice_void` discards it), and an estimate draft that was never sent.
+- By a workspace admin only: a contact, a deal, a conversation with its messages, an appointment or blocked time, a calendar, an empty pipeline, a tag, a custom field, a custom value, a trigger link, a social post, a price, a product, a record of an object, a link between two records, an estimate the customer already received, and a team member.
 
-A sent invoice is voided and stays on record; it is never deleted. No tool removes a social post, a blog post, a media file, a trigger link or a custom field once it is created.
+A sent invoice is voided and stays on record; it is never deleted. No tool removes a blog post or a media file once it is created, and no tool takes a fulfilment back. Deleting a social post that already went out removes it from the workspace; it may stay on the social network itself.
 
-A social post is saved as a draft unless you ask to schedule or publish it, and a blog post is saved as a draft unless you ask to publish or schedule it. A published post is public. A scheduled blog post goes public on its own at its time, and no tool cancels or moves the schedule: that is done in the workspace.
+A social post is saved as a draft unless you ask to schedule or publish it, and a blog post is saved as a draft unless you ask to publish or schedule it. A published post is public. A scheduled blog post goes public on its own at its time; until then `nirvani_blog_post_unschedule` takes it back to a draft.
 
 ### Sent once
 
-Writes that are not safe to repeat are attempted once and never retried automatically. That includes sending a message, creating a task, creating or sending an invoice or estimate, recording a payment, every delete, scheduling a blog post, and creating a post, a media file, a trigger link, a tag or a custom field. When Nirvani does not confirm such a write, the answer names what to check before trying again, so nothing is sent or created twice.
+Writes that are not safe to repeat are attempted once and never retried automatically. That includes sending a message, creating a task, creating or sending an invoice or estimate, recording a payment, every delete, scheduling a blog post, marking an order fulfilled, and creating a post, a media file, a trigger link, a tag, a custom field, a calendar or a pipeline. A bulk tool writes each record once. When Nirvani does not confirm such a write, the answer names what to check before trying again, so nothing is sent or created twice.
 
 ### Playbooks: the workflows in any client
 
-The connector itself serves the 22 workflows behind the commands above, in two ways, so they do not depend on this plugin:
+The connector itself serves the 25 workflows behind the commands above, in two ways, so they do not depend on this plugin:
 
 - As MCP prompts, for clients that show prompts.
-- Through the read tool `nirvani_playbook`, for clients that do not. With no name it lists the 22 with what each one needs. With a name, such as morning brief or quote to cash, and what you gave as input, it returns the steps: which tools to run, in what order, and where to stop for your yes. Reading a playbook changes nothing.
+- Through the read tool `nirvani_playbook`, for clients that do not. With no name it lists the 25 with what each one needs. With a name, such as morning brief or quote to cash, and what you gave as input, it returns the steps: which tools to run, in what order, and where to stop for your yes. Reading a playbook changes nothing.
 
 In Claude Code the slash commands and the playbooks carry the same steps. The commands add references to the skills.
 
 ### Toolsets: fewer tools for clients with a cap
 
-Some AI clients cap how many tools a server may expose, and 154 is over several of those caps. The server address can ask for part of the tools:
+Some AI clients cap how many tools a server may expose, and 201 is over several of those caps. The server address can ask for part of the tools:
 
 | Address ending | What it lists |
 | --- | --- |
 | `/mcp` | Every tool. |
 | `/mcp?toolsets=core` | The everyday set, under 40 tools: contacts, deals, tasks, conversations, the calendar and the five everyday reports, with a look at invoices and payments. |
-| `/mcp?toolsets=sales,inbox` | Area toolsets, joined with commas: sales, inbox, scheduling, money, records, marketing, setup, reports and automations. |
+| `/mcp?toolsets=sales,inbox` | Area toolsets, joined with commas: sales, inbox, scheduling, money, records, marketing, setup, admin, reports and automations. The admin toolset holds the owner controls. |
 | `/mcp?mode=read` | Read tools only, alone or with toolsets. |
 
 Every toolset includes `nirvani_whoami`, `nirvani_playbook`, `nirvani_users_list`, `nirvani_contacts_search` and `nirvani_contact_get`. A playbook that names a tool outside the chosen toolsets says so in its first sentence.

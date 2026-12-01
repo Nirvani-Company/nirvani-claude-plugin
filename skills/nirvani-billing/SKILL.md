@@ -1,6 +1,6 @@
 ---
 name: nirvani-billing
-description: Use when the user bills customers or looks at money in their Nirvani workspace. Covers invoices, estimates (quotes), recurring invoices, recording a payment already received, payments, subscriptions and orders, products and prices, coupons, and documents sent for signature. Every invoice and estimate starts as a draft and is sent only after a clear yes. Load nirvani-workspace first for the shared safety rules.
+description: Use when the user bills customers or looks at money in their Nirvani workspace. Covers invoices, estimates (quotes), recurring invoices, recording a payment already received, payments, subscriptions and the subscription report, orders and marking them fulfilled, products and prices, coupons, and documents sent for signature. Every invoice and estimate starts as a draft and is sent only after a clear yes. Load nirvani-workspace first for the shared safety rules.
 ---
 
 # Billing in Nirvani: invoices, estimates and payments
@@ -12,10 +12,11 @@ The shared rules are in the nirvani-workspace skill. This skill adds what is spe
 | Job | Read | Write |
 | --- | --- | --- |
 | Invoices | `nirvani_invoices_list`, `nirvani_invoice_get` | `nirvani_invoice_create` (draft), `nirvani_invoice_update` (draft only), `nirvani_invoice_send`, `nirvani_invoice_text2pay`, `nirvani_invoice_record_payment`, `nirvani_invoice_void` |
-| Estimates | `nirvani_estimates_list` | `nirvani_estimate_create` (draft), `nirvani_estimate_send`, `nirvani_estimate_to_invoice` |
+| Estimates | `nirvani_estimates_list` | `nirvani_estimate_create` (draft), `nirvani_estimate_send`, `nirvani_estimate_to_invoice`, `nirvani_estimate_delete` |
 | Recurring invoices | `nirvani_invoice_schedules_list`, `nirvani_invoice_schedule_get` | `nirvani_invoice_schedule_create` (draft), `nirvani_invoice_schedule_start`, `nirvani_invoice_schedule_cancel` |
-| Money received | `nirvani_payments_list`, `nirvani_subscriptions_list`, `nirvani_subscription_get`, `nirvani_orders_list`, `nirvani_order_get`, `nirvani_cash_report`, `nirvani_revenue_report` | none |
-| Products and coupons | `nirvani_products_list`, `nirvani_product_get`, `nirvani_coupons_list` | `nirvani_product_create`, `nirvani_product_update`, `nirvani_price_create`, `nirvani_coupon_create` |
+| Money received | `nirvani_payments_list`, `nirvani_subscriptions_list`, `nirvani_subscription_get`, `nirvani_cash_report`, `nirvani_revenue_report`, `nirvani_subscription_report` | none |
+| Orders | `nirvani_orders_list`, `nirvani_order_get`, `nirvani_order_fulfillments_list` | `nirvani_order_fulfillment_create` |
+| Products and coupons | `nirvani_products_list`, `nirvani_product_get`, `nirvani_coupons_list` | `nirvani_product_create`, `nirvani_product_update`, `nirvani_price_create`, `nirvani_coupon_create`, `nirvani_price_update` (admin only), `nirvani_price_delete` (admin only), `nirvani_product_delete` (admin only) |
 | Documents | `nirvani_documents_list`, `nirvani_document_templates_list` | `nirvani_document_send`, `nirvani_document_template_send` |
 
 Every send, the payment record, the void, and starting or cancelling a recurring invoice are destructive: they reach the customer or cannot be undone. The README marks each one.
@@ -45,12 +46,16 @@ Every send, the payment record, the void, and starting or cancelling a recurring
 - **Editing.** `nirvani_invoice_update` works on a draft only, and the items you pass replace the whole list of lines.
 - **Recording a payment** is for money already received outside the pay link. The method is `cash`, `card` (a card taken in person), `cheque` (a paper check), `bank_transfer` or `other`. Confirm the invoice, the amount and the method. For a card take the last four digits only, never the full number. Nobody is charged.
 - **Voiding.** `nirvani_invoice_void` voids a sent invoice, which stays on record, and discards a draft that was never sent.
+- **Deleting an estimate.** `nirvani_estimate_delete` is destructive and permanent; there is no void for estimates. Any member with write access can delete a draft that was never sent. An estimate the customer already received takes a workspace admin, and the link the customer holds stops working. Confirm the estimate and its total first.
 - **Estimate to invoice.** `nirvani_estimate_to_invoice` makes a draft invoice with the same lines and marks the estimate invoiced. The invoice still has to be sent.
 - **Recurring invoices.** `nirvani_invoice_schedule_create` saves a draft that sends nothing. `nirvani_invoice_schedule_start` begins billing the customer on every cycle from the start date, so confirm the amount, the cycle and the start date first. `nirvani_invoice_schedule_cancel` stops further invoices; ones already sent stay as they are.
 - **Currency.** Amounts are per currency. Never add across currencies.
 - **Do not disturb.** Before sending by text or email, read the contact's settings with `nirvani_contact_get` and do not send on a channel that is off.
 - **Documents.** Both document send tools email a document for review and signature and cannot be recalled. Confirm the document and the recipients.
 - **Products.** A new product has no price until `nirvani_price_create` adds one. A coupon takes a percentage or a fixed amount off, never both.
+- **Changing or removing a price or a product is for a workspace admin only.** `nirvani_price_update` changes a price's name or amount: the old amount is overwritten, the new one applies to what is sold from now on, and currency, type and billing cycle stay. Whether subscriptions already running move to it is decided by the workspace's payment setup. `nirvani_price_delete` and `nirvani_product_delete` are permanent, and checkouts, funnels and invoices that offer the price or product lose it. To take a product out of the store and keep it, use `nirvani_product_update`. All three are destructive: name the exact price or product and confirm.
+- **Fulfilling an order.** `nirvani_order_fulfillment_create` marks items of an order as fulfilled, with the carrier and tracking number when there is one. It is destructive: no tool takes a fulfilment back. The customer is not notified by it; telling them is a separate, confirmed `nirvani_message_send`. Price ids and quantities come from `nirvani_order_get`. It is a single attempt: check `nirvani_order_fulfillments_list` before trying again.
+- **Subscriptions are read only.** `nirvani_subscription_report` sums what subscriptions bill per cycle, per currency. It does not know how long a cycle is, so do not call it a monthly figure unless every subscription bills monthly. No tool cancels a subscription or issues a refund. See nirvani-reports.
 - **Automations.** The invoice chaser and won deal invoicing can send invoices without a person in the loop once a workspace admin switches them on. The chaser covers invoices that are already overdue when it is switched on. See nirvani-automations.
 - **Areas.** Payments and invoices need the workspace to allow them on its connection. When a tool says the area is not granted, say so and carry on.
 

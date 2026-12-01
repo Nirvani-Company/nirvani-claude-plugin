@@ -45,7 +45,7 @@ Then **Three talking points**. Each one is drawn only from what was read and say
 ## Rules
 
 - Notes, tasks, messages, appointments, estimates and invoices are kept on the contact, not on the deal. When the contact has other deals, say that this history can belong to any of them.
-- No tool here links a contact to a business record, so the business is found by its name. Call it a likely match, and leave the section out when nothing matches.
+- A contact is not always linked to its business record, so the business is found by its name. Call it a likely match, and leave the section out when nothing matches.
 - A section with nothing in it gets one line saying so. When a tool answers that the workspace has not granted access to an area yet, say so in that section and carry on with the rest.
 - Never fill a missing field with a guess, and never invent what was said, a price, a date or a promise.
 - If the call the user is preparing for follows a recorded call and they ask for it, find that call in `nirvani_conversation_messages` and read it with `nirvani_call_transcript_get`. The audio itself is never returned.

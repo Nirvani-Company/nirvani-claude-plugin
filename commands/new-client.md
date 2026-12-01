@@ -61,7 +61,7 @@ At the end, one summary: the contact id, the business id, the deal id, the task 
 
 ## Rules
 
-- No tool here links a contact to a business record. The contact carries the business name as its company, and the link between the two records is made in the workspace. Say so in the summary.
+- The four groups do not link the contact to the business record. The contact carries the business name as its company. Say so in the summary, and offer the link as a separate step: `nirvani_contact_business_link` puts the contact on the business. It is destructive, because a contact is on one business at a time and a new link replaces the one it had, so name the contact and the business and ask the user to confirm that one link first.
 - Book only a slot that `nirvani_calendar_free_slots` returned.
 - Do not message the client from this command unless asked. If the user asks for a welcome message, check do not disturb with `nirvani_contact_get`, show a draft labelled DRAFT, and ask the user to confirm that one message before `nirvani_message_send`, which is destructive: the contact receives it and it cannot be recalled. A send is a single attempt: if it is unconfirmed, check `nirvani_conversation_messages` before trying again. A rate limit answer means it was not sent: wait a minute and ask before sending again.
 - An estimate or an invoice for the client belongs to the quote-to-cash and invoice commands. Suggest them; do not start them.
