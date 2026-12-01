@@ -45,7 +45,7 @@ bearer_token_env_var = "NIRVANI_CONNECTION_KEY"
 
 ## 2. Add the guidance
 
-[AGENTS.md](AGENTS.md) in this folder holds the Nirvani core rules: ids come from lookup tools, confirm before any write, one yes per item, a message is drafted and shown before it is sent, destructive and admin only tools are named as such, a bulk change starts as a dry run and takes 50 records at most, and amounts are never summed across currencies. It also tells Codex to call `nirvani_playbook` for the 25 ready-made workflows.
+[AGENTS.md](AGENTS.md) in this folder holds the Nirvani core rules: ids come from lookup tools, confirm before any write, one yes per item, a message is drafted and shown before it is sent, destructive and admin only tools are named as such, a bulk change starts as a dry run and takes 50 records at most, and amounts are never summed across currencies. It also tells Codex to call `nirvani_playbook` for the 26 ready-made workflows.
 
 Codex reads `AGENTS.md` from the project it is working in, not from this repository. That is why the file sits in this folder and not at the repository root: a root `AGENTS.md` here would only instruct agents that work on this repository's own files. Add the rules where you use Codex:
 

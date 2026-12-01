@@ -6,9 +6,9 @@
 
 Run your Nirvani workspace from Claude in plain language. Find and update contacts, move deals through pipelines, check calendar availability and book appointments, read conversations, and send SMS or email to a contact. Create and send invoices and estimates, draft social and blog posts, ask for reports on cash, revenue, subscriptions, pipeline, deal owners, the team, lead sources, unanswered conversations, no-shows, calendar utilisation and tasks completed, and let a workspace admin run the owner controls: the team's access, pipelines, calendars, and the automations that follow up for you. Every action runs as you, inside the workspace you choose, with the permissions you grant at sign-in.
 
-This repository is the official Claude plugin for Nirvani. It connects Claude to the Nirvani remote MCP server at `https://mcp.nirvani.ai/mcp` and adds twenty-five slash commands for the daily workflows, eight skills that teach Claude each area of the workspace, and four agents that only read, for heavier analysis. All of it is plain markdown: no code runs on your machine.
+This repository is the official Claude plugin for Nirvani. It connects Claude to the Nirvani remote MCP server at `https://mcp.nirvani.ai/mcp` and adds twenty-six slash commands for the daily workflows, eight skills that teach Claude each area of the workspace, and four agents that only read, for heavier analysis. All of it is plain markdown: no code runs on your machine.
 
-Not on Claude? The same repository carries packages for Gemini CLI, Codex, Cursor and VS Code, and the connector serves the same 25 workflows to any MCP client. See [Use with other AI clients](#use-with-other-ai-clients).
+Not on Claude? The same repository carries packages for Gemini CLI, Codex, Cursor and VS Code, and the connector serves the same 26 workflows to any MCP client. See [Use with other AI clients](#use-with-other-ai-clients).
 
 [![CI](https://github.com/Nirvani-Company/nirvani-claude-plugin/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Nirvani-Company/nirvani-claude-plugin/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-informational.svg)](LICENSE)
@@ -19,10 +19,13 @@ Install the plugin and these work straight away. Reads run freely. Anything that
 
 ### Commands
 
+Every playbook, with a sentence to copy into any connected assistant, is also listed at [mcp.nirvani.ai/playbooks](https://mcp.nirvani.ai/playbooks).
+
 In Claude Code, type the command. Everywhere else, ask for the same thing in plain words and the skills take over.
 
 | Command | What you get |
 | --- | --- |
+| `/nirvani:first-run` | Start here. A first look at a newly connected workspace: contacts, the pipeline, the calendar, conversations waiting on a reply, money owed and which automations are on, then the three most useful things to do next, each with the sentence that starts it. Reads only. |
 | `/nirvani:morning-brief` | Today in one screen: appointments, tasks due and overdue, conversations waiting on you, new contacts by source since yesterday, the open pipeline by stage with deals won and lost since yesterday, overdue invoices. Reads only. |
 | `/nirvani:end-of-day` | The day closed out: deals won and lost today, payments collected, appointments held, then what slipped (overdue tasks, conversations waiting, appointments never marked) and the first three things for tomorrow. Reads only. |
 | `/nirvani:pipeline-review` | The pipeline report plus the oldest open deals, with a suggested next action per stalled deal. Offers follow-up tasks, created after you confirm. |
@@ -114,11 +117,11 @@ Add Nirvani as a connector: open **Settings**, then **Connectors**, choose **Add
 
 The Nirvani server at `https://mcp.nirvani.ai/mcp` works with any client that supports remote MCP. This repository also carries a package for four of them, so the same guidance reaches models that are not Claude. Each package is a server address plus text files; none runs code on your machine.
 
-Every package rests on the same two things. The **core rules** come from one file, [rules/nirvani-rules.md](rules/nirvani-rules.md), and each client's copy holds it word for word (the repository checks fail when one differs). The **25 workflows** come from the connector's `nirvani_playbook` tool, so no client needs this plugin's commands.
+Every package rests on the same two things. The **core rules** come from one file, [rules/nirvani-rules.md](rules/nirvani-rules.md), and each client's copy holds it word for word (the repository checks fail when one differs). The **26 workflows** come from the connector's `nirvani_playbook` tool, so no client needs this plugin's commands.
 
 | Client | What it installs | How to install | Verification status |
 | --- | --- | --- | --- |
-| Gemini CLI | An extension: the Nirvani server, the core rules as its context file (`GEMINI.md`), and 25 commands named like the Claude ones (`/nirvani:morning-brief` and so on) that each fetch the matching playbook. | `gemini extensions install https://github.com/Nirvani-Company/nirvani-claude-plugin`, then `/mcp auth nirvani` to sign in. | Format confirmed against the Gemini CLI documentation and source on 2026-11-30 (`gemini-extension.json`, `httpUrl`, `contextFileName`, TOML commands under `commands/`). Not installed or run by us. |
+| Gemini CLI | An extension: the Nirvani server, the core rules as its context file (`GEMINI.md`), and 26 commands named like the Claude ones (`/nirvani:morning-brief` and so on) that each fetch the matching playbook. | `gemini extensions install https://github.com/Nirvani-Company/nirvani-claude-plugin`, then `/mcp auth nirvani` to sign in. | Format confirmed against the Gemini CLI documentation and source on 2026-11-30 (`gemini-extension.json`, `httpUrl`, `contextFileName`, TOML commands under `commands/`). Not installed or run by us. |
 | Codex | The Nirvani server entry for `~/.codex/config.toml`, and an `AGENTS.md` with the core rules to add to your own project. | [codex/README.md](codex/README.md) | Config keys and commands confirmed against the Codex source on 2026-11-30. Where Codex reads `AGENTS.md` from was not checked again. Not run by us. |
 | Cursor | The server entry for `.cursor/mcp.json`, and a rule file for `.cursor/rules`. | [clients/README.md](clients/README.md#cursor) | Unverified: built from a search summary of Cursor's documentation, which could not be reached. Not run by us. |
 | VS Code (GitHub Copilot) | The server entry for `.vscode/mcp.json`, and the core rules for your instructions file. | [clients/README.md](clients/README.md#vs-code-github-copilot) | Server entry confirmed against the VS Code documentation source on 2026-11-30. The instructions file location is unverified. Not run by us. |
@@ -178,7 +181,7 @@ The tables below group the tools by area. The **Type** column says what each too
 | Tool | Type | What it does |
 | --- | --- | --- |
 | `nirvani_whoami` | Read | Show which Nirvani workspace and user this connection acts as, and what it is allowed to do. |
-| `nirvani_playbook` | Read | Get the ready-made, step-by-step playbook for a common job, such as a morning brief, inbox triage, a new lead, quote to cash or an owner report. Without a name it lists the 25 playbooks. Reading one changes nothing. |
+| `nirvani_playbook` | Read | Get the ready-made, step-by-step playbook for a common job, such as a morning brief, inbox triage, a new lead, quote to cash or an owner report. Without a name it lists the 26 playbooks. Reading one changes nothing. |
 | `nirvani_contacts_search` | Read | Find contacts by name, email, phone, or company. |
 | `nirvani_contact_get` | Read | Read one contact's full profile by contact id. |
 | `nirvani_contact_find_duplicate` | Read | Check whether a contact with this email or phone already exists, before creating one. |
@@ -515,10 +518,10 @@ Writes that are not safe to repeat are attempted once and never retried automati
 
 ### Playbooks: the workflows in any client
 
-The connector itself serves the 25 workflows behind the commands above, in two ways, so they do not depend on this plugin:
+The connector itself serves the 26 workflows behind the commands above, in two ways, so they do not depend on this plugin:
 
 - As MCP prompts, for clients that show prompts.
-- Through the read tool `nirvani_playbook`, for clients that do not. With no name it lists the 25 with what each one needs. With a name, such as morning brief or quote to cash, and what you gave as input, it returns the steps: which tools to run, in what order, and where to stop for your yes. Reading a playbook changes nothing.
+- Through the read tool `nirvani_playbook`, for clients that do not. With no name it lists the 26 with what each one needs. With a name, such as morning brief or quote to cash, and what you gave as input, it returns the steps: which tools to run, in what order, and where to stop for your yes. Reading a playbook changes nothing.
 
 In Claude Code the slash commands and the playbooks carry the same steps. The commands add references to the skills.
 
