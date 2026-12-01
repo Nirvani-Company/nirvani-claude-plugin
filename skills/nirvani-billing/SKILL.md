@@ -18,6 +18,8 @@ The shared rules are in the nirvani-workspace skill. This skill adds what is spe
 | Orders | `nirvani_orders_list`, `nirvani_order_get`, `nirvani_order_fulfillments_list` | `nirvani_order_fulfillment_create` |
 | Products and coupons | `nirvani_products_list`, `nirvani_product_get`, `nirvani_coupons_list` | `nirvani_product_create`, `nirvani_product_update`, `nirvani_price_create`, `nirvani_coupon_create`, `nirvani_price_update` (admin only), `nirvani_price_delete` (admin only), `nirvani_product_delete` (admin only) |
 | Documents | `nirvani_documents_list`, `nirvani_document_templates_list` | `nirvani_document_send`, `nirvani_document_template_send` |
+| Invoice templates and settings | `nirvani_invoice_templates_list`, `nirvani_invoice_template_get`, `nirvani_invoice_settings_get` | `nirvani_invoice_template_create`, `nirvani_invoice_template_update` (destructive) |
+| Product collections and the store | `nirvani_product_collections_list`, `nirvani_product_collection_get`, `nirvani_store_settings_get` | `nirvani_product_collection_create`, `nirvani_product_collection_update` (destructive), `nirvani_product_collection_delete` (destructive, admin only) |
 
 Every send, the payment record, the void, and starting or cancelling a recurring invoice are destructive: they reach the customer or cannot be undone. The README marks each one.
 
@@ -41,6 +43,9 @@ Every send, the payment record, the void, and starting or cancelling a recurring
 
 ## Gotchas
 
+- **Invoice templates are setup, not billing.** `nirvani_invoice_template_create` saves lines, a discount and terms under a name. No customer is on a template, no invoice is made or sent, and nobody is charged. `nirvani_invoice_template_update` overwrites what the template held, and passing lines replaces every line; read it with `nirvani_invoice_template_get` and show each change first. No tool deletes an invoice template, and no tool makes an invoice from one: an invoice is still built with `nirvani_invoice_create`.
+- **The invoice and store settings are read only.** `nirvani_invoice_settings_get` shows the business details, titles, number prefixes, terms, due days, late fees and tips. `nirvani_store_settings_get` shows the shipping origin and the order emails. Both are changed in the workspace's own settings.
+- **Product collections.** A collection is a named group of products in the store. `nirvani_product_collection_create` makes it empty; products are put in it in the workspace's store. A name or an address ending another collection has is refused. On `nirvani_product_collection_update`, a new address ending breaks links to the collection's page that are already out. `nirvani_product_collection_delete` is admin only, permanent, and deletes no product.
 - **The contact needs a name, an email and a phone.** Estimates, text to pay and recurring invoices refuse a contact whose record is missing any of the three, and the answer names what is missing. Add it with a confirmed `nirvani_contact_update`, then retry.
 - **Text to pay.** `nirvani_invoice_text2pay` creates and sends in one step. Use it only when the user asks for exactly that, and confirm every line, the total and the recipient before calling it.
 - **Editing.** `nirvani_invoice_update` works on a draft only, and the items you pass replace the whole list of lines.

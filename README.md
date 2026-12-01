@@ -4,7 +4,7 @@
 
 # Nirvani for Claude
 
-Run your Nirvani workspace from Claude in plain language. Find and update contacts, move deals through pipelines, check calendar availability and book appointments, read conversations, and send SMS or email to a contact. Create and send invoices and estimates, draft social and blog posts, ask for reports on cash, revenue, subscriptions, pipeline, deal owners, the team, lead sources, unanswered conversations, no-shows, calendar utilisation and tasks completed, and let a workspace admin run the owner controls: the team's access, pipelines, calendars, and the automations that follow up for you. Every action runs as you, inside the workspace you choose, with the permissions you grant at sign-in.
+Run your Nirvani workspace from Claude in plain language. Find and update contacts, move deals through pipelines, check calendar availability and book appointments, read conversations, and send SMS or email to a contact. Create and send invoices and estimates, draft social and blog posts, ask for reports on cash, revenue, subscriptions, pipeline, deal owners, the team, lead sources, unanswered conversations, no-shows, calendar utilisation and tasks completed, and let a workspace admin run the owner controls: the team's access, pipelines, calendars and their reminders, templates, and the automations that follow up for you. Every action runs as you, inside the workspace you choose, with the permissions you grant at sign-in.
 
 This repository is the official Claude plugin for Nirvani. It connects Claude to the Nirvani remote MCP server at `https://mcp.nirvani.ai/mcp` and adds twenty-six slash commands for the daily workflows, eight skills that teach Claude each area of the workspace, and four agents that only read, for heavier analysis. All of it is plain markdown: no code runs on your machine.
 
@@ -58,12 +58,12 @@ Claude loads these by topic, so it knows the tools, the lookups and the pitfalls
 
 | Skill | Covers |
 | --- | --- |
-| `nirvani-workspace` | The core rules: find the id first, confirm before any change, writes that are sent once, do not disturb, error answers. Also the owner controls for a workspace admin: the team, pipelines, tags, custom fields and custom values. |
+| `nirvani-workspace` | The core rules: find the id first, confirm before any change, writes that are sent once, do not disturb, error answers. Also the owner controls for a workspace admin: the team, pipelines, tags, custom fields with their folders and custom values. Holds the "Make it yours" walk-through for customizing a workspace. |
 | `nirvani-sales` | Contacts, deals, tasks, businesses, followers, a contact's timeline, links between records and the bulk tools. |
-| `nirvani-inbox` | Conversations, sending a message or a saved email template, do not disturb, scheduled messages, call recordings and transcripts. |
-| `nirvani-scheduling` | Calendars and their setup, free slots, booking, blocked time, appointment notes, no-shows and calendar utilisation. |
-| `nirvani-billing` | Invoices, estimates, recurring invoices, payments, subscriptions, orders and fulfilment, products and prices, coupons and documents. |
-| `nirvani-marketing` | Social posts, blog posts and scheduling one, media, trigger links, funnels, surveys, forms, email campaigns, and the social and campaign statistics. |
+| `nirvani-inbox` | Conversations, sending a message or a saved email template, creating and changing email templates, do not disturb, scheduled messages, call recordings and transcripts. |
+| `nirvani-scheduling` | Calendars and their setup, calendar groups, rooms and equipment, the messages a calendar sends by itself, free slots, booking, blocked time, appointment notes, no-shows and calendar utilisation. |
+| `nirvani-billing` | Invoices, estimates, recurring invoices, payments, subscriptions, orders and fulfilment, products and prices, product collections, invoice templates, the invoice and store settings, coupons and documents. |
+| `nirvani-marketing` | Social posts, blog posts and scheduling one, media, trigger links, funnels, surveys, forms, email campaigns and email templates, and the social and campaign statistics. |
 | `nirvani-reports` | The eleven reports: what each number means and its stated limits. |
 | `nirvani-automations` | The seven automations: what each does, its safeguards, and the status-then-settings flow. |
 
@@ -85,6 +85,7 @@ Four agents that only read, for heavier jobs. Each reads, analyses and reports b
 - A send or a new task is attempted once. When Nirvani does not confirm it, Claude checks before trying again, so nothing goes out twice.
 - Drafts are labelled drafts. Claude does not make up customer details, amounts or message text and present them as yours.
 - Tools that are destructive or for a workspace admin only are named as such before they are used.
+- A message a calendar sends by itself reaches real customers. Before one is added or changed, Claude shows the exact wording, the channel, who receives it and when it goes out, and waits for the admin's yes.
 - A bulk change starts as a dry run that changes nothing. You see every record it would touch, 50 at most, before the real run.
 - When a change you confirm can set off an automation that reaches a customer (a new contact with speed to lead on, a deal marked won with won deal invoicing on, an appointment marked showed or no-show), Claude says so in the plan before you say yes.
 - When your workspace has not granted an area, Claude says so and carries on with the rest.
@@ -165,16 +166,44 @@ Sign-in uses OAuth 2.1 with PKCE (S256). Claude receives a scoped access token o
 
 Before any change, Claude states exactly what will change and asks you to confirm. After a change, it reports the record id. For the workflows you run every day, use the [commands](#commands) above.
 
+## Make it yours
+
+A new workspace comes with generic settings. This is the order to make it your own. Ask in plain words, such as "walk me through customizing my workspace", and Claude takes one step at a time: it reads what is there first, proposes the change, and stops for your yes before any write. One change per yes. There is no slash command for this, because the connector has no playbook behind it; the `nirvani-workspace` skill carries the same walk-through.
+
+Most of these writes are for a workspace admin only. `nirvani_whoami` shows your role. The Type column under [Tools](#tools) marks each one.
+
+| Step | Read first | Then, on your yes |
+| --- | --- | --- |
+| 1. Tags | `nirvani_tags_list` | `nirvani_tag_create` adds a tag. Renaming with `nirvani_tag_update` and deleting with `nirvani_tag_delete` are admin only. |
+| 2. Custom fields and folders | `nirvani_custom_fields_list` for contact and deal fields. `nirvani_object_schemas_list` for businesses and custom objects, then `nirvani_custom_field_folders_list` for their folders. | `nirvani_custom_field_create`, `nirvani_custom_field_update` and `nirvani_custom_field_delete`, all admin only. Folders: `nirvani_custom_field_folder_create`, `nirvani_custom_field_folder_update` and `nirvani_custom_field_folder_delete`, all admin only. |
+| 3. Custom values | `nirvani_custom_values_list` | `nirvani_custom_value_create`, `nirvani_custom_value_update` and `nirvani_custom_value_delete`, all admin only. A changed value is overwritten everywhere it is used, straight away. |
+| 4. Pipeline stages | `nirvani_pipelines_list` | `nirvani_pipeline_create` for a new pipeline with its stages, `nirvani_pipeline_update` to rename, add or remove stages. Both admin only. A stage that holds a deal cannot be removed. |
+| 5. Calendars and groups | `nirvani_calendars_list`, `nirvani_calendar_get`, `nirvani_calendar_groups_list` | `nirvani_calendar_create` and `nirvani_calendar_update`. Groups: `nirvani_calendar_group_create`, `nirvani_calendar_group_update` and `nirvani_calendar_group_delete`. All admin only. |
+| 6. Rooms and equipment | `nirvani_calendar_resources_list` (rooms and equipment are listed separately), `nirvani_calendar_resource_get` | `nirvani_calendar_resource_create`, `nirvani_calendar_resource_update` and `nirvani_calendar_resource_delete`, all admin only. Once a room or a piece of equipment serves a calendar, that calendar can only be booked while it is free. |
+| 7. Appointment reminders | `nirvani_calendar_notifications_list` for one calendar | `nirvani_calendar_notification_create`, `nirvani_calendar_notification_update` and `nirvani_calendar_notification_delete`, all admin only. These message real customers: Claude shows the exact wording, the channel, who receives it and when it goes out, and gets the admin's yes first. |
+| 8. Email templates | `nirvani_email_templates_list` | `nirvani_email_template_create` saves a new template and sends nothing. Changing one with `nirvani_email_template_update` and deleting one with `nirvani_email_template_delete` are admin only. |
+| 9. Invoice templates | `nirvani_invoice_templates_list`, `nirvani_invoice_template_get`, and `nirvani_invoice_settings_get` for the terms and number prefixes already set | `nirvani_invoice_template_create` and `nirvani_invoice_template_update`. No invoice is made or sent, and no tool deletes a template. |
+| 10. Product collections | `nirvani_product_collections_list`, `nirvani_product_collection_get`, and `nirvani_store_settings_get` for the store's settings | `nirvani_product_collection_create` and `nirvani_product_collection_update`. Deleting one with `nirvani_product_collection_delete` is admin only and deletes no product. |
+
+What to know before you start:
+
+- **Reminders reach customers.** A calendar notification that is switched on goes out automatically for every appointment on that calendar. The create tool has to be told whether it starts switched on or off. Save it switched off when you want to check it first.
+- **Email templates on some connections.** On some workspace connections a change to an email template can only replace the whole body, and the stored body cannot be read first or read back. The tool says which applies, and names anything it did not change. A template made in the design editor keeps its design and is changed in the workspace.
+- **Field folders exist for businesses and custom objects only.** Folders of contact and deal fields are arranged in the workspace's settings.
+- **A contact or deal field's choices cannot be changed by any tool.** `nirvani_custom_field_update` renames a field or changes its placeholder, and nothing else. Agree every choice before the field is created.
+- **Read-only settings.** The invoice settings and the store settings can be read here and are changed in the workspace's own settings.
+- **Nothing here charges a card, takes a payment or sends an invoice.** Templates and collections are setup only.
+
 ## Tools
 
-The connector exposes 201 tools: 92 read tools that never change data, and 109 write tools that change customer records, send real messages, bill customers, or change how the workspace is set up.
+The connector exposes 232 tools: 102 read tools that never change data, and 130 write tools that change customer records, send real messages, bill customers, or change how the workspace is set up.
 
 The tables below group the tools by area. The **Type** column says what each tool is:
 
 - **Read**: never changes data.
 - **Write**: creates or changes something.
-- **destructive**: the write overwrites or removes something, switches something on that keeps acting, or sends something that cannot be recalled. 82 of the 109 write tools carry this mark.
-- **admin only**: only a workspace admin can run it. Any other member is refused before anything changes. 36 write tools carry this mark, and [Owner controls](#owner-controls-what-needs-a-workspace-admin) lists them. `nirvani_whoami` shows your role.
+- **destructive**: the write overwrites or removes something, switches something on that keeps acting, or sends something that cannot be recalled. 96 of the 130 write tools carry this mark.
+- **admin only**: only a workspace admin can run it. Any other member is refused before anything changes. 52 write tools carry this mark, and [Owner controls](#owner-controls-what-needs-a-workspace-admin) lists them. `nirvani_whoami` shows your role.
 
 ### Workspace and contacts
 
@@ -224,6 +253,7 @@ The tables below group the tools by area. The **Type** column says what each too
 | `nirvani_object_record_delete` | Write, destructive, admin only | Delete one record of an object, such as a business or a custom object record. It is gone for good and cannot be restored. |
 | `nirvani_record_relation_create` | Write, admin only | Link two records with one of the workspace's kinds of link, such as a contact with a custom object record. |
 | `nirvani_record_relation_delete` | Write, destructive, admin only | Remove one link between two records. |
+| `nirvani_association_create` | Write, admin only | Create a kind of link between two kinds of record, such as contacts and a custom object, so records of the two can be linked. No tool here renames or removes a kind of link afterwards. |
 
 ### Deals and tasks
 
@@ -265,6 +295,9 @@ The tables below group the tools by area. The **Type** column says what each too
 | `nirvani_inbound_message_add` | Write, destructive | Put a message or call that a contact sent on record in their conversation, such as one that arrived outside Nirvani. Nothing is sent to the contact. The entry cannot be removed, and automations that run when a customer replies may start. |
 | `nirvani_message_send_template` | Write, destructive | Send one of the workspace's saved email templates to a contact by email. The email is delivered to the contact and cannot be recalled. It is sent once and never repeated automatically. A template that holds a merge field is refused, because the field would reach the contact unfilled. |
 | `nirvani_conversation_delete` | Write, destructive, admin only | Delete a conversation with every message in it. It is gone for good and cannot be restored. |
+| `nirvani_email_template_create` | Write | Create a reusable email template with a subject and an HTML or plain text body. Nothing is sent. |
+| `nirvani_email_template_update` | Write, destructive, admin only | Change an email template's name, subject, preview text, sender or body. Every email sent from the template afterwards carries the change. On some connections it can only replace the whole body and cannot read it first; the tool says which applies. |
+| `nirvani_email_template_delete` | Write, destructive, admin only | Delete an email template. It is gone for good and cannot be restored. |
 
 ### Calendars and appointments
 
@@ -279,6 +312,9 @@ The tables below group the tools by area. The **Type** column says what each too
 | `nirvani_appointment_notes_list` | Read | Read the notes on one appointment, with who wrote each and when. |
 | `nirvani_blocked_slots_list` | Read | List the blocked time on a calendar, a team member, or a calendar group in a date range: the stretches in which no appointment can be booked. |
 | `nirvani_calendar_get` | Read | Read one booking calendar's setup: whether it is active, its appointment length, its team members and its opening hours. |
+| `nirvani_calendar_resources_list` | Read | List the rooms or the equipment appointments can take up, with their ids, size and the calendars each serves. |
+| `nirvani_calendar_resource_get` | Read | Read one room or piece of equipment by id: its name, size, whether it is active, and the calendars it serves. |
+| `nirvani_calendar_notifications_list` | Read | List the messages one calendar sends by itself about its appointments, such as confirmations and reminders: who gets each, on which channel, when, and its wording. |
 | `nirvani_appointment_book` | Write | Book an appointment for a contact on a calendar. |
 | `nirvani_appointment_update` | Write, destructive | Reschedule an appointment, or change its status to confirmed, cancelled, showed, or no-show. |
 | `nirvani_appointment_note_create` | Write | Add a plain text note to an appointment. |
@@ -289,6 +325,15 @@ The tables below group the tools by area. The **Type** column says what each too
 | `nirvani_calendar_create` | Write, admin only | Create a booking calendar with its appointment length, opening hours and team. It is created inactive unless you ask for it active, so nobody can book on it before it has been checked. |
 | `nirvani_calendar_update` | Write, destructive, admin only | Change a booking calendar: its name, whether it is active, its appointment length, its opening hours or its team. What people can book changes straight away. |
 | `nirvani_calendar_delete` | Write, destructive, admin only | Delete a booking calendar. It is gone for good and cannot be restored. The calendar has to be inactive first, and one with an appointment in the next 12 months is refused. |
+| `nirvani_calendar_group_create` | Write, admin only | Create a calendar group: a set of calendars offered together on one booking page. It starts with no calendars in it. |
+| `nirvani_calendar_group_update` | Write, destructive, admin only | Change a calendar group's name, description or booking address ending. A new address ending breaks booking links to the group that are already out. |
+| `nirvani_calendar_group_delete` | Write, destructive, admin only | Delete an empty calendar group. It is gone for good and cannot be restored. A group that still holds a calendar is refused. |
+| `nirvani_calendar_resource_create` | Write, admin only | Create a room or a piece of equipment that appointments can take up. Once it serves a calendar, that calendar can only be booked while it is free. |
+| `nirvani_calendar_resource_update` | Write, destructive, admin only | Change a room or a piece of equipment: its name, description, size, whether it is active, or the calendars it serves. |
+| `nirvani_calendar_resource_delete` | Write, destructive, admin only | Delete a room or a piece of equipment. It is gone for good and cannot be restored. One that still serves a calendar is refused. |
+| `nirvani_calendar_notification_create` | Write, destructive, admin only | Add a message a calendar sends by itself about its appointments, such as a reminder before each one. Once it is active, real customers receive it automatically for every appointment on the calendar. |
+| `nirvani_calendar_notification_update` | Write, destructive, admin only | Change a message a calendar sends by itself: its wording, timing, recipients or whether it is active. Real customers receive the changed message automatically from then on. |
+| `nirvani_calendar_notification_delete` | Write, destructive, admin only | Delete a message a calendar sends by itself. The calendar stops sending it, and it cannot be restored. |
 
 ### Invoices, estimates and payments
 
@@ -305,6 +350,9 @@ The tables below group the tools by area. The **Type** column says what each too
 | `nirvani_orders_list` | Read | List orders placed through the workspace's checkouts and stores, with amount, status, and buyer. |
 | `nirvani_order_get` | Read | Read one order by id: what was bought, the amounts, status, and buyer. |
 | `nirvani_order_fulfillments_list` | Read | List what has been fulfilled on one order: which items went out, when, and the carrier and tracking number. |
+| `nirvani_invoice_templates_list` | Read | List the workspace's invoice templates with their ids, names and totals. |
+| `nirvani_invoice_template_get` | Read | Read one invoice template by id: its lines, discount, terms and total. |
+| `nirvani_invoice_settings_get` | Read | Show the workspace's invoice and estimate settings: the business details printed on them, the titles, number prefixes and terms, the days until an invoice is due and an estimate expires, the smallest part payment, late fees and tips. No tool changes them. |
 | `nirvani_invoice_create` | Write | Create a draft invoice for a contact with line items, a due date, and an optional discount. Nothing is sent and nobody is charged. |
 | `nirvani_invoice_update` | Write, destructive | Change a draft invoice: its name, line items, dates, discount, or terms. Only a draft can be edited; an invoice that was already sent is refused. |
 | `nirvani_invoice_send` | Write, destructive | Send an invoice to its contact by email, text, or both, with a link to pay it. The customer receives it and it cannot be recalled. |
@@ -319,6 +367,8 @@ The tables below group the tools by area. The **Type** column says what each too
 | `nirvani_invoice_schedule_cancel` | Write, destructive | Cancel a recurring invoice so it sends no further invoices. Invoices it already sent stay as they are. |
 | `nirvani_estimate_delete` | Write, destructive | Delete an estimate (quote). It is gone for good and cannot be restored. A draft that was never sent can be deleted by any member with write access; one the customer already received, by a workspace admin only. |
 | `nirvani_order_fulfillment_create` | Write, destructive | Mark items of an order as fulfilled, with the carrier and tracking number when there is one. No tool here takes a fulfilment back. The customer is not notified by it. |
+| `nirvani_invoice_template_create` | Write | Create an invoice template with its lines, discount and terms. No invoice is made or sent. |
+| `nirvani_invoice_template_update` | Write, destructive | Change an invoice template's name, title, lines, discount or terms. What it held before is overwritten. No tool deletes an invoice template. |
 
 ### Products, coupons and documents
 
@@ -329,6 +379,9 @@ The tables below group the tools by area. The **Type** column says what each too
 | `nirvani_coupons_list` | Read | List discount coupons with their codes, discount, dates, and how often each was used. |
 | `nirvani_documents_list` | Read | List documents and contracts, such as proposals sent for signature, with status, payment status, and recipients. |
 | `nirvani_document_templates_list` | Read | List the document and contract templates a new document can be sent from, with their ids. |
+| `nirvani_store_settings_get` | Read | Show the settings of the workspace's online store: the address orders ship from, and whether customers are emailed about an order and about its fulfilment, with the subject of each. No tool changes them. |
+| `nirvani_product_collections_list` | Read | List the product collections of the workspace's store, with their ids, names and address endings. |
+| `nirvani_product_collection_get` | Read | Read one product collection by id: its name, address ending, image and search listing text. |
 | `nirvani_product_create` | Write | Create a product or service the workspace sells. It has no price until one is added. |
 | `nirvani_product_update` | Write, destructive | Change a product's name, type, description, or store visibility. Fields left out keep their current value. |
 | `nirvani_price_create` | Write | Add a price to a product: a one time amount, or a recurring amount billed every set number of days, weeks, months, or years. |
@@ -338,6 +391,9 @@ The tables below group the tools by area. The **Type** column says what each too
 | `nirvani_price_update` | Write, destructive, admin only | Change a price's name or amount. The old amount is overwritten. The new amount applies to what is sold from now on. |
 | `nirvani_price_delete` | Write, destructive, admin only | Delete one price from a product. The price is gone for good and cannot be restored. |
 | `nirvani_product_delete` | Write, destructive, admin only | Delete a product with all of its prices. They are gone for good and cannot be restored. |
+| `nirvani_product_collection_create` | Write | Create a product collection: a named group of products in the workspace's store. It starts empty; products are put in it in the workspace's store. |
+| `nirvani_product_collection_update` | Write, destructive | Change a product collection's name, address ending, image or search listing text. A new address ending breaks links to the collection's page that are already out. |
+| `nirvani_product_collection_delete` | Write, destructive, admin only | Delete a product collection. It is gone for good and cannot be restored. No product is deleted. |
 
 ### Marketing and content
 
@@ -379,15 +435,19 @@ The tables below group the tools by area. The **Type** column says what each too
 | `nirvani_custom_values_list` | Read | List the workspace's custom values, the shared merge fields such as the office phone or booking link that messages and templates fill in. |
 | `nirvani_phone_numbers_list` | Read | List the phone numbers the workspace owns, with what each can do (text, picture messages, calls) and which one is the default. |
 | `nirvani_workspace_profile` | Read | Read the workspace's own profile: its name, address, phone, email, website and timezone, and the business details on record. No tool changes it. |
+| `nirvani_custom_field_folders_list` | Read | List the folders that group the custom fields of businesses or of a custom object, with their ids and how many fields each holds. Field folders exist here for businesses and custom objects only. |
 | `nirvani_tag_create` | Write | Create a tag in the workspace, so it can be put on contacts and used by automations. |
 | `nirvani_tag_delete` | Write, destructive, admin only | Delete a tag from the workspace. The tag comes off every contact that has it and cannot be restored; automations keyed on it stop matching. |
 | `nirvani_custom_field_create` | Write, destructive, admin only | Create a custom field on contacts or deals: text, long text, number, decimal, money, phone or date, or a field with choices (dropdown, radio, checkbox or multi-select) with its options. No tool here changes a field's type or its options afterwards. |
 | `nirvani_custom_value_update` | Write, destructive, admin only | Change a custom value, the shared merge field that messages, templates and automations fill in. The old value is overwritten everywhere it is used, straight away. |
 | `nirvani_tag_update` | Write, destructive, admin only | Rename a tag in the workspace. |
-| `nirvani_custom_field_update` | Write, destructive, admin only | Rename a custom field on contacts or deals, or change its placeholder. |
+| `nirvani_custom_field_update` | Write, destructive, admin only | Rename a custom field on contacts or deals, or change its placeholder. Its type and its choices stay: no tool changes a contact or deal field's choices. |
 | `nirvani_custom_field_delete` | Write, destructive, admin only | Delete a custom field from contacts or deals. The field and the value it holds on every record are gone for good and cannot be restored. |
 | `nirvani_custom_value_create` | Write, admin only | Create a custom value: a shared merge field that messages, templates and automations fill in. |
 | `nirvani_custom_value_delete` | Write, destructive, admin only | Delete a custom value. It is gone for good and cannot be restored. |
+| `nirvani_custom_field_folder_create` | Write, admin only | Create a folder to group the custom fields of businesses or of a custom object. |
+| `nirvani_custom_field_folder_update` | Write, destructive, admin only | Rename a custom field folder. The fields inside stay where they are and keep their values. |
+| `nirvani_custom_field_folder_delete` | Write, destructive, admin only | Delete an empty custom field folder. It is gone for good and cannot be restored. A folder that still holds a field is refused. |
 
 ### Team and access
 
@@ -475,18 +535,29 @@ A workspace admin goes through these before switching any automation on. The `/n
 
 ### Owner controls: what needs a workspace admin
 
-36 write tools answer a workspace admin only. Any other member is refused before anything changes, and there is no other route to the same change. They fall into six groups:
+52 write tools answer a workspace admin only. Any other member is refused before anything changes, and there is no other route to the same change. They fall into eight groups:
 
 - **Team:** `nirvani_team_member_update`, `nirvani_team_member_remove`. The read tool `nirvani_team_list` also answers an admin only, because it shows every member's permission switches.
 - **Pipelines and calendars:** `nirvani_pipeline_create`, `nirvani_pipeline_update`, `nirvani_pipeline_delete`, `nirvani_calendar_create`, `nirvani_calendar_update`, `nirvani_calendar_delete`.
-- **Workspace setup:** `nirvani_tag_update`, `nirvani_tag_delete`, `nirvani_custom_field_create`, `nirvani_custom_field_update`, `nirvani_custom_field_delete`, `nirvani_custom_value_create`, `nirvani_custom_value_update`, `nirvani_custom_value_delete`, `nirvani_trigger_link_update`, `nirvani_trigger_link_delete`.
-- **Prices and products:** `nirvani_price_update`, `nirvani_price_delete`, `nirvani_product_delete`.
-- **Permanent deletes and record links:** `nirvani_contact_delete`, `nirvani_opportunity_delete`, `nirvani_appointment_delete`, `nirvani_conversation_delete`, `nirvani_social_post_delete`, `nirvani_object_record_delete`, `nirvani_record_relation_create`, `nirvani_record_relation_delete`.
+- **Calendar groups, rooms, equipment and notifications:** `nirvani_calendar_group_create`, `nirvani_calendar_group_update`, `nirvani_calendar_group_delete`, `nirvani_calendar_resource_create`, `nirvani_calendar_resource_update`, `nirvani_calendar_resource_delete`, `nirvani_calendar_notification_create`, `nirvani_calendar_notification_update`, `nirvani_calendar_notification_delete`.
+- **Workspace setup:** `nirvani_tag_update`, `nirvani_tag_delete`, `nirvani_custom_field_create`, `nirvani_custom_field_update`, `nirvani_custom_field_delete`, `nirvani_custom_value_create`, `nirvani_custom_value_update`, `nirvani_custom_value_delete`, `nirvani_custom_field_folder_create`, `nirvani_custom_field_folder_update`, `nirvani_custom_field_folder_delete`, `nirvani_trigger_link_update`, `nirvani_trigger_link_delete`.
+- **Email templates:** `nirvani_email_template_update`, `nirvani_email_template_delete`. Creating a template with `nirvani_email_template_create` is not admin only.
+- **Prices and products:** `nirvani_price_update`, `nirvani_price_delete`, `nirvani_product_delete`, `nirvani_product_collection_delete`.
+- **Permanent deletes and record links:** `nirvani_contact_delete`, `nirvani_opportunity_delete`, `nirvani_appointment_delete`, `nirvani_conversation_delete`, `nirvani_social_post_delete`, `nirvani_object_record_delete`, `nirvani_record_relation_create`, `nirvani_record_relation_delete`, `nirvani_association_create`.
 - **Automation settings:** the seven settings tools under [Automations](#automations).
 
 One more case: `nirvani_estimate_delete` lets any member with write access delete a draft, and only a workspace admin delete an estimate the customer already received.
 
 The team tools never set an email or any sign-in detail. They refuse agency staff, a user who is in more than one workspace, and your own user.
+
+What an admin should know about the newer controls:
+
+- **Calendar notifications message real customers.** The three tools that add, change or delete one are admin only. One that is switched on goes out automatically for every appointment on its calendar. Before a create or a change, Claude shows the exact wording, the channel, who receives it and when it goes out, and gets the admin's yes first. A reminder needs its timing before the appointment and a follow-up its timing after it. The tools themselves send nothing.
+- **Changing or deleting an email template is admin only.** Whatever sends from the template uses the new version from then on. On some connections a change can only replace the whole body, and the stored body cannot be read first or read back; the tool says which applies and names anything it did not change. The body of a template made in the design editor is never replaced from here.
+- **Field folders exist for businesses and custom objects only.** The folder tools refuse contacts and deals; those folders are arranged in the workspace's settings. A folder that still holds a field is not deleted.
+- **A contact or deal field's choices cannot be changed by any tool.** `nirvani_custom_field_update` renames a field or changes its placeholder only.
+- **Groups, rooms and equipment.** A calendar group that still holds a calendar is not deleted, and neither is a room or a piece of equipment that still serves a calendar. A piece of equipment serves one calendar at most.
+- **A kind of link is permanent here.** `nirvani_association_create` makes one, and no tool renames or removes it afterwards.
 
 ### Bulk tools: a dry run first, 50 at most
 
@@ -501,20 +572,20 @@ Three tools change many records in one step: `nirvani_contacts_bulk_update` (own
 
 ### What no tool does, and what can be removed
 
-No tool charges a card, takes a new payment or issues a refund. No tool handles a team member's sign-in details. Invoices and estimates are created as drafts and reach the customer only through a send tool (`nirvani_invoice_send`, `nirvani_estimate_send`) or through `nirvani_invoice_text2pay`, which creates and sends in one step. A recorded payment is money already received. A recurring invoice sends nothing until it is started, and the invoice automations send nothing until a workspace admin switches them on.
+No tool charges a card, takes a new payment, issues a refund or cancels a subscription. No tool handles a team member's sign-in details or a password. Invoices and estimates are created as drafts and reach the customer only through a send tool (`nirvani_invoice_send`, `nirvani_estimate_send`) or through `nirvani_invoice_text2pay`, which creates and sends in one step. A recorded payment is money already received. A recurring invoice sends nothing until it is started, and the invoice automations send nothing until a workspace admin switches them on.
 
 These records can be removed, and a removal cannot be undone:
 
 - By any member with write access: a note or a task on a contact, a note on an appointment, an invoice draft that was never sent (`nirvani_invoice_void` discards it), and an estimate draft that was never sent.
-- By a workspace admin only: a contact, a deal, a conversation with its messages, an appointment or blocked time, a calendar, an empty pipeline, a tag, a custom field, a custom value, a trigger link, a social post, a price, a product, a record of an object, a link between two records, an estimate the customer already received, and a team member.
+- By a workspace admin only: a contact, a deal, a conversation with its messages, an appointment or blocked time, a calendar, an empty pipeline, a tag, a custom field, an empty custom field folder, a custom value, a trigger link, a social post, an email template, an empty calendar group, a room or a piece of equipment, a message a calendar sends by itself, a price, a product, a product collection, a record of an object, a link between two records, an estimate the customer already received, and a team member.
 
-A sent invoice is voided and stays on record; it is never deleted. No tool removes a blog post or a media file once it is created, and no tool takes a fulfilment back. Deleting a social post that already went out removes it from the workspace; it may stay on the social network itself.
+A sent invoice is voided and stays on record; it is never deleted. No tool removes a blog post, a media file, an invoice template or a kind of link between records once it is created, and no tool takes a fulfilment back. The invoice settings and the store settings can be read and are changed in the workspace's own settings. Deleting a social post that already went out removes it from the workspace; it may stay on the social network itself.
 
 A social post is saved as a draft unless you ask to schedule or publish it, and a blog post is saved as a draft unless you ask to publish or schedule it. A published post is public. A scheduled blog post goes public on its own at its time; until then `nirvani_blog_post_unschedule` takes it back to a draft.
 
 ### Sent once
 
-Writes that are not safe to repeat are attempted once and never retried automatically. That includes sending a message, creating a task, creating or sending an invoice or estimate, recording a payment, every delete, scheduling a blog post, marking an order fulfilled, and creating a post, a media file, a trigger link, a tag, a custom field, a calendar or a pipeline. A bulk tool writes each record once. When Nirvani does not confirm such a write, the answer names what to check before trying again, so nothing is sent or created twice.
+Writes that are not safe to repeat are attempted once and never retried automatically. That includes sending a message, creating a task, creating or sending an invoice or estimate, recording a payment, every delete, scheduling a blog post, marking an order fulfilled, and creating a post, a media file, a trigger link, a tag, a custom field, a field folder, a calendar, a calendar group, a room or a piece of equipment, a calendar notification, a pipeline, an email template, an invoice template, a product collection or a kind of link between records. A bulk tool writes each record once. When Nirvani does not confirm such a write, the answer names what to check before trying again, so nothing is sent or created twice.
 
 ### Playbooks: the workflows in any client
 
@@ -527,7 +598,7 @@ In Claude Code the slash commands and the playbooks carry the same steps. The co
 
 ### Toolsets: fewer tools for clients with a cap
 
-Some AI clients cap how many tools a server may expose, and 201 is over several of those caps. The server address can ask for part of the tools:
+Some AI clients cap how many tools a server may expose, and 232 is over several of those caps. The server address can ask for part of the tools:
 
 | Address ending | What it lists |
 | --- | --- |
@@ -536,7 +607,7 @@ Some AI clients cap how many tools a server may expose, and 201 is over several 
 | `/mcp?toolsets=sales,inbox` | Area toolsets, joined with commas: sales, inbox, scheduling, money, records, marketing, setup, admin, reports and automations. The admin toolset holds the owner controls. |
 | `/mcp?mode=read` | Read tools only, alone or with toolsets. |
 
-Every toolset includes `nirvani_whoami`, `nirvani_playbook`, `nirvani_users_list`, `nirvani_contacts_search` and `nirvani_contact_get`. A playbook that names a tool outside the chosen toolsets says so in its first sentence.
+Every toolset includes `nirvani_whoami`, `nirvani_playbook`, `nirvani_users_list`, `nirvani_contacts_search` and `nirvani_contact_get`. With those five counted, the toolsets hold: core 39, sales 48, inbox 20, scheduling 37, money 55, records 22, marketing 35, setup 23, admin 60, reports 16 and automations 19. A playbook that names a tool outside the chosen toolsets says so in its first sentence.
 
 **Toolsets and `mode=read` are a convenience filter on what one connection lists, not an access control.** The same sign-in works on the plain address with every tool it was granted. For a connection that must not write, leave write access off at sign-in.
 

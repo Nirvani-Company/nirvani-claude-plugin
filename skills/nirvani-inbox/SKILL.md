@@ -1,6 +1,6 @@
 ---
 name: nirvani-inbox
-description: Use when the user reads or answers customer conversations in their Nirvani workspace. Covers finding threads, reading messages, drafting and sending a text message or an email to one contact, sending a saved email template, checking why a message failed, do not disturb settings, cancelling a scheduled message, call recordings and transcripts, and email templates. Load nirvani-workspace first for the shared safety rules.
+description: Use when the user reads or answers customer conversations in their Nirvani workspace. Covers finding threads, reading messages, drafting and sending a text message or an email to one contact, sending a saved email template, checking why a message failed, do not disturb settings, cancelling a scheduled message, call recordings and transcripts, and creating, changing and deleting email templates. Load nirvani-workspace first for the shared safety rules.
 ---
 
 # The Nirvani inbox: conversations and messages
@@ -26,6 +26,8 @@ The shared rules are in the nirvani-workspace skill. This skill adds what is spe
 | Switch do not disturb per channel | `nirvani_contact_dnd_update` | Write, destructive |
 | Record a message received elsewhere | `nirvani_inbound_message_add` | Write, destructive |
 | Delete a conversation with its messages | `nirvani_conversation_delete` | Write, destructive, admin only |
+| Create an email template | `nirvani_email_template_create` | Write |
+| Change or delete an email template | `nirvani_email_template_update`, `nirvani_email_template_delete` | Write, destructive, admin only |
 
 ## Id lookup chain
 
@@ -53,6 +55,14 @@ Writing tips: a text message is plain and short, and names the business when the
 - A template that holds a merge field is refused, because the field would reach the contact unfilled. So is one that is not plain HTML or is over 20,000 characters. Say so and offer a plain message instead.
 - The same rules as any send: read do not disturb first, name the template and the recipient, get a yes to that one email, send once. After an answer that did not confirm it, check `nirvani_conversation_messages` before sending again.
 
+## Email templates
+
+- **Create.** `nirvani_email_template_create` saves a reusable template with a name, a subject and an HTML or plain text body. It is not admin only. Nothing is sent. A name the template search already shows is refused. Script, frames and similar active content in the body are refused. Show the name, the subject and the wording and confirm first. It is a single attempt: check `nirvani_email_templates_list` before trying again.
+- **Merge fields.** Write them plainly, like `{{contact.first_name}}`. A merge field with a bar and a fallback inside its braces is refused. A template that holds any merge field is refused by `nirvani_message_send_template`, because the field would reach the contact unfilled.
+- **Change.** `nirvani_email_template_update` is destructive and admin only: whatever sends from the template uses the new version from then on. A new body replaces the whole body. A template made in the design editor keeps its design; its body is changed in the workspace.
+- **Connections that can only replace the body.** On some workspace connections a change can only replace the whole body, with the preview text. The stored body cannot be read first or read back, and the name, subject and sender cannot be changed from here. The tool says which applies and names anything it did not change. Tell the admin before the yes that the old body cannot be shown, and repeat what the answer says afterwards. On such a connection a new template stores its name, body and preview text only, and the answer names what was not stored.
+- **Delete.** `nirvani_email_template_delete` is destructive, permanent and admin only. An automation or campaign that sends from the template has nothing to send from it afterwards. Name the exact template and confirm.
+
 ## Do not disturb
 
 - `nirvani_contact_get` shows the settings per channel. Treat a switched off channel as closed.
@@ -77,7 +87,7 @@ Writing tips: a text message is plain and short, and names the business when the
 - **Replies go out by text or email only.** For a thread on any other channel, give the draft and say it has to be sent from the workspace.
 - **Recording an inbound message** with `nirvani_inbound_message_add` sends nothing, cannot be removed, and can start automations that run on a customer reply. Confirm first.
 - **Marking read** with `nirvani_conversation_update` changes only the read state or the star.
-- **Templates** from `nirvani_email_templates_list` are listed for reference. The text you send is the text the user approved.
+- **Templates** from `nirvani_email_templates_list` are listed with their ids. The text you send is the text the user approved.
 
 ## Worked examples
 
