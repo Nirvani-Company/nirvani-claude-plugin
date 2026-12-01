@@ -1,6 +1,6 @@
 ---
 name: nirvani-scheduling
-description: Use when the user checks availability, books, moves or cancels appointments, blocks time, writes appointment notes or follows up no-shows in their Nirvani workspace. Covers calendars and their setup, calendar groups, free slots, booking, rescheduling, attendance status, blocked time, appointment notes and how full the calendars are. Load nirvani-workspace first for the shared safety rules.
+description: Use when the user checks availability, books, moves or cancels appointments, blocks time, writes appointment notes or follows up no-shows in their Nirvani workspace. Covers calendars and their setup, calendar groups, rooms and equipment, the reminders and other messages a calendar sends by itself, free slots, booking, rescheduling, attendance status, blocked time, appointment notes and how full the calendars are. Load nirvani-workspace first for the shared safety rules.
 ---
 
 # Scheduling in Nirvani: calendars and appointments
@@ -13,6 +13,8 @@ The shared rules are in the nirvani-workspace skill. This skill adds what is spe
 | --- | --- | --- |
 | Calendars and groups | `nirvani_calendars_list`, `nirvani_calendar_groups_list` | Read |
 | One calendar's setup | `nirvani_calendar_get` | Read |
+| Rooms and equipment | `nirvani_calendar_resources_list`, `nirvani_calendar_resource_get` | Read |
+| The messages a calendar sends by itself | `nirvani_calendar_notifications_list` | Read |
 | Appointments in a date range | `nirvani_calendar_events_list` | Read |
 | Open slots | `nirvani_calendar_free_slots` | Read |
 | One appointment | `nirvani_appointment_get` | Read |
@@ -28,6 +30,9 @@ The shared rules are in the nirvani-workspace skill. This skill adds what is spe
 | Delete an appointment or blocked time | `nirvani_appointment_delete` | Write, destructive, admin only |
 | Create a calendar | `nirvani_calendar_create` | Write, admin only |
 | Change or delete a calendar | `nirvani_calendar_update`, `nirvani_calendar_delete` | Write, destructive, admin only |
+| Create a calendar group, a room or a piece of equipment | `nirvani_calendar_group_create`, `nirvani_calendar_resource_create` | Write, admin only |
+| Change or delete a group, a room or a piece of equipment | `nirvani_calendar_group_update`, `nirvani_calendar_group_delete`, `nirvani_calendar_resource_update`, `nirvani_calendar_resource_delete` | Write, destructive, admin only |
+| Add, change or delete a message a calendar sends by itself | `nirvani_calendar_notification_create`, `nirvani_calendar_notification_update`, `nirvani_calendar_notification_delete` | Write, destructive, admin only |
 
 ## Id lookup chain
 
@@ -37,6 +42,7 @@ The shared rules are in the nirvani-workspace skill. This skill adds what is spe
 4. Open times: `nirvani_calendar_free_slots` with calendarId, startDate, endDate and timezone.
 5. Appointment id: `nirvani_calendar_events_list` (startTime, endTime, optional calendarId or userId) or `nirvani_contact_appointments_list`.
 6. Note id: `nirvani_appointment_notes_list`.
+7. Room or equipment id: `nirvani_calendar_resources_list`, asked once per kind. Notification id: `nirvani_calendar_notifications_list` for one calendar.
 
 ## Booking
 
@@ -62,11 +68,33 @@ The shared rules are in the nirvani-workspace skill. This skill adds what is spe
 - **Change.** `nirvani_calendar_update` is destructive: what people can book changes straight away. Opening hours are replaced whole when passed. Appointments already booked stay as they are. Read the calendar first, show each change from and to, and confirm.
 - **Delete.** `nirvani_calendar_delete` is destructive and permanent. The calendar has to be inactive first, and one with an appointment in the next 12 months is refused: those are cancelled or moved first. Booking links and automations that point at the calendar stop working. Name the exact calendar and confirm. Switching it to inactive with an update keeps it.
 
+## Groups, rooms and equipment, for a workspace admin
+
+Any member can read these. Every create, change and delete is admin only.
+
+- **Groups.** A calendar group is a set of calendars offered together on one booking page. `nirvani_calendar_group_create` makes one with no calendars in it; a name or an address ending already in use is refused. `nirvani_calendar_group_update` changes its name, description or booking address ending. A new address ending breaks every booking link to the group that is already out, so say so and confirm. `nirvani_calendar_group_delete` refuses a group that still holds a calendar.
+- **Rooms and equipment.** `nirvani_calendar_resources_list` lists rooms or equipment, one kind per call. A room has a capacity; equipment has a quantity and how many are out of service. A piece of equipment serves one calendar at most; a room can serve several. Once one serves a calendar, that calendar's appointments can only be booked while it is free, so confirm the calendars before `nirvani_calendar_resource_create` or `nirvani_calendar_resource_update`. On an update, the calendar list replaces the whole list. `nirvani_calendar_resource_delete` refuses one that still serves a calendar: take it off its calendars first.
+- A create is a single attempt. Check the list before trying again.
+
+## The messages a calendar sends by itself
+
+A calendar can send confirmations, reminders, follow-ups and notices of a cancelled or moved appointment by itself. These reach real customers.
+
+- **Read first.** `nirvani_calendar_notifications_list` shows, for one calendar, each message: its type, who gets it, the channel, when it goes out, its wording, and whether it is switched on.
+- **The three write tools are admin only and destructive.** Before `nirvani_calendar_notification_create` or `nirvani_calendar_notification_update`, show the admin the exact wording, the channel, who receives it and when it goes out, and get their yes to that one notification. The user writes or approves the wording. Do not invent it.
+- **On or off is always stated.** A create has to say whether the notification starts switched on. Switched on, it goes out automatically for every appointment on the calendar from then on. Offer to save it switched off first, then switch it on with an update on a second yes.
+- **Timing.** A reminder needs how long before the appointment, a follow-up how long after. The other types go out when the appointment is booked, confirmed, cancelled or moved, and take no timing.
+- **What an update cannot change.** The type, the channel and the receiver stay. For another kind, delete the notification and add a new one, each on its own yes.
+- **Duplicates are refused.** One with the same type, channel, receiver and timing as an existing one is not created.
+- **Read the answer.** When a create answers that the notification is not switched off although off was asked for, say that it may be going out and what the answer tells the admin to do. Do not create it again.
+- **A delete** stops the message for appointments already booked too, and cannot be undone.
+- The tools themselves send nothing. The calendar does, later.
+
 ## Gotchas
 
 - **Calendar utilisation looks ahead.** `nirvani_calendar_utilisation_report` covers the coming days (default 7, at most 31): booked time against the time still open per calendar, and booked time per team member. It reads at most 20 active calendars and says how many it left out. See nirvani-reports.
 - **Book only an offered slot.** Do not book over the free slot check unless the user asks for that in so many words.
-- **Notifications.** Booking and rescheduling send the calendar's notifications by default. Mention it in the confirmation.
+- **Notifications.** Booking and rescheduling send the calendar's notifications by default. Mention it in the confirmation. `nirvani_calendar_notifications_list` shows what a calendar sends.
 - **Dates.** A plain date means that whole day in the workspace timezone. Times need an offset.
 - **Attendance drives automations.** Marking an appointment no-show can lead to a rebooking message, and marking it showed can lead to a review request, when a workspace admin has switched those on. Read `nirvani_no_show_recovery_status` and `nirvani_review_request_status` first and put the consequence in the plan before the yes (see nirvani-automations).
 - **The appointment list reads up to 20 calendars** when no calendar is named, and says how many it did not search. Repeat that, or pass a calendarId.

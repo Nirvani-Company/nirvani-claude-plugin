@@ -19,6 +19,7 @@ The shared rules are in the nirvani-workspace skill. This skill adds what is spe
 | Forms | `nirvani_forms_list`, `nirvani_form_submissions_list` | none |
 | Surveys | `nirvani_surveys_list`, `nirvani_survey_submissions_list` | none |
 | Email campaigns | `nirvani_email_campaigns_list`, `nirvani_email_campaign_stats` | none |
+| Email templates | `nirvani_email_templates_list` | `nirvani_email_template_create`, `nirvani_email_template_update` (destructive, admin only), `nirvani_email_template_delete` (destructive, admin only); see nirvani-inbox |
 | Where leads come from | `nirvani_lead_source_report` | none |
 
 ## Id lookup chain

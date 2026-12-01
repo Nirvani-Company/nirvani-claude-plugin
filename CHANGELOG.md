@@ -4,6 +4,22 @@ All notable changes to the Nirvani plugin for Claude are recorded here. The form
 
 Each release section is headed `## [x.y.z] - YYYY-MM-DD`. The newest release comes first and must match the `version` in `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`; CI enforces it.
 
+## [1.8.0] - 2026-12-01
+
+### Added
+
+- Thirty-one more tools, 232 in all: 102 read and 130 write. 96 of the write tools are destructive and 52 are for a workspace admin only. The README lists every one by area with its type.
+- Customization tools for an owner: custom field folders (`nirvani_custom_field_folders_list` and its create, rename and delete), creating, changing and deleting email templates, calendar groups, rooms and equipment, the messages a calendar sends by itself (`nirvani_calendar_notifications_list` and its create, change and delete), invoice templates with the invoice settings, the store settings, product collections, and `nirvani_association_create` for a new kind of link between records.
+- A "Make it yours" section in the README and in the `nirvani-workspace` skill. It walks an owner through customizing a workspace in ten steps: tags, custom fields and folders, custom values, pipeline stages, calendars and groups, rooms and equipment, appointment reminders, email templates, invoice templates and product collections. Each step names its tools, reads first, and stops for a yes before any write. It is a section and not a slash command, because the connector has no playbook for it and every command here maps to one.
+- Two core rules, 15 in all. One for the messages a calendar sends by itself: they reach real customers, so the assistant shows the exact wording, the channel, who receives it and when it goes out, and gets the admin's yes first. One for the limits of the setup tools.
+- The README's "Owner controls" section and the core rules name all 52 admin only tools. The README gives the size of each toolset.
+
+### Changed
+
+- The README, the core rules and the skills now say that changing or deleting an email template is for a workspace admin only, that on some connections a template change can only replace the whole body and cannot read it first (the tool says which applies), that field folders exist for businesses and custom objects only, and that no tool changes a contact or deal field's choices.
+- The `nirvani-scheduling` skill covers groups, rooms, equipment and calendar notifications. The `nirvani-inbox` skill covers email templates. The `nirvani-billing` skill covers invoice templates, the invoice and store settings and product collections.
+- The lists of what can be removed, and of the writes that are sent once, include the new records. The README states that no tool deletes an invoice template or removes a kind of link, and that no tool cancels a subscription or handles a password.
+
 ## [1.7.0] - 2026-12-01
 
 ### Added
@@ -110,6 +126,7 @@ First public release.
 - Marketplace manifest, so Claude Code installs the plugin straight from this repository.
 - Listing icon, privacy policy link, security policy, support routes and release automation.
 
+[1.8.0]: https://github.com/Nirvani-Company/nirvani-claude-plugin/releases/tag/nirvani--v1.8.0
 [1.7.0]: https://github.com/Nirvani-Company/nirvani-claude-plugin/releases/tag/nirvani--v1.7.0
 [1.6.0]: https://github.com/Nirvani-Company/nirvani-claude-plugin/releases/tag/nirvani--v1.6.0
 [1.5.0]: https://github.com/Nirvani-Company/nirvani-claude-plugin/releases/tag/nirvani--v1.5.0
