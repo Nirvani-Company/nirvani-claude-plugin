@@ -43,6 +43,7 @@ const PLAYBOOK_INPUT = {
   "deal-desk": ["deal*"],
   content: ["brief*"],
   "clean-up": ["area"],
+  customize: ["area"],
   automations: ["automation"],
   "team-access-review": ["focus"],
   "cleanup-duplicates": ["who"],

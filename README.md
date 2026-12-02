@@ -6,9 +6,9 @@
 
 Run your Nirvani workspace from Claude in plain language. Find and update contacts, move deals through pipelines, check calendar availability and book appointments, read conversations, and send SMS or email to a contact. Create and send invoices and estimates, draft social and blog posts, ask for reports on cash, revenue, subscriptions, pipeline, deal owners, the team, lead sources, unanswered conversations, no-shows, calendar utilisation and tasks completed, and let a workspace admin run the owner controls: the team's access, pipelines, calendars and their reminders, templates, and the automations that follow up for you. Every action runs as you, inside the workspace you choose, with the permissions you grant at sign-in.
 
-This repository is the official Claude plugin for Nirvani. It connects Claude to the Nirvani remote MCP server at `https://mcp.nirvani.ai/mcp` and adds twenty-six slash commands for the daily workflows, eight skills that teach Claude each area of the workspace, and four agents that only read, for heavier analysis. All of it is plain markdown: no code runs on your machine.
+This repository is the official Claude plugin for Nirvani. It connects Claude to the Nirvani remote MCP server at `https://mcp.nirvani.ai/mcp` and adds twenty-seven slash commands for the daily workflows, eight skills that teach Claude each area of the workspace, and four agents that only read, for heavier analysis. All of it is plain markdown: no code runs on your machine.
 
-Not on Claude? The same repository carries packages for Gemini CLI, Codex, Cursor and VS Code, and the connector serves the same 26 workflows to any MCP client. See [Use with other AI clients](#use-with-other-ai-clients).
+Not on Claude? The same repository carries packages for Gemini CLI, Codex, Cursor and VS Code, and the connector serves the same 27 workflows to any MCP client. See [Use with other AI clients](#use-with-other-ai-clients).
 
 [![CI](https://github.com/Nirvani-Company/nirvani-claude-plugin/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Nirvani-Company/nirvani-claude-plugin/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-informational.svg)](LICENSE)
@@ -48,6 +48,7 @@ In Claude Code, type the command. Everywhere else, ask for the same thing in pla
 | `/nirvani:automations` | All seven automations in one table, and a guided switch-on for a workspace admin that walks the checks, shows the preview (for the invoice chaser, how many overdue invoices get a reminder at the next run), and uses your own message text. |
 | `/nirvani:content <topic>` | A social post and a blog post drafted from your brief and saved as drafts. Never publishes. Schedules the blog post only when you ask for that and confirm the exact time. |
 | `/nirvani:setup-check` | Who you are connected as, which areas the workspace has not granted, your calendars, pipelines, team, phone numbers and custom fields, and what is missing. Reads only. |
+| `/nirvani:customize [area]` | Make the workspace yours, one area at a time: tags, custom fields and custom values, pipelines and stages, calendars with groups, rooms and equipment, appointment reminders, email templates, invoice templates, products with prices and collections, and trigger links. It reads each area first and runs each change on your yes to that item. Many changes are for a workspace admin; a new reminder is saved switched off. |
 | `/nirvani:team-access-review [focus]` | Who on the team can see and do what: every member's role and permission switches side by side, what stands out, and a numbered plan of suggested changes. For a workspace admin. Reads only. |
 | `/nirvani:cleanup-duplicates [name, email or phone]` | Contacts that are likely the same person, shown pair by pair. On your yes for one pair, the missing details and tags are copied onto the contact you keep. There is no merge: the other contact's history stays where it is, and deleting it is a separate, permanent step for a workspace admin. |
 | `/nirvani:month-close [days]` | The month closed on one page: revenue collected and refunds, recurring revenue with new, cancelled and past-due subscriptions, what is overdue, and up to five next steps. Reads only. |
@@ -118,11 +119,11 @@ Add Nirvani as a connector: open **Settings**, then **Connectors**, choose **Add
 
 The Nirvani server at `https://mcp.nirvani.ai/mcp` works with any client that supports remote MCP. This repository also carries a package for four of them, so the same guidance reaches models that are not Claude. Each package is a server address plus text files; none runs code on your machine.
 
-Every package rests on the same two things. The **core rules** come from one file, [rules/nirvani-rules.md](rules/nirvani-rules.md), and each client's copy holds it word for word (the repository checks fail when one differs). The **26 workflows** come from the connector's `nirvani_playbook` tool, so no client needs this plugin's commands.
+Every package rests on the same two things. The **core rules** come from one file, [rules/nirvani-rules.md](rules/nirvani-rules.md), and each client's copy holds it word for word (the repository checks fail when one differs). The **27 workflows** come from the connector's `nirvani_playbook` tool, so no client needs this plugin's commands.
 
 | Client | What it installs | How to install | Verification status |
 | --- | --- | --- | --- |
-| Gemini CLI | An extension: the Nirvani server, the core rules as its context file (`GEMINI.md`), and 26 commands named like the Claude ones (`/nirvani:morning-brief` and so on) that each fetch the matching playbook. | `gemini extensions install https://github.com/Nirvani-Company/nirvani-claude-plugin`, then `/mcp auth nirvani` to sign in. | Format confirmed against the Gemini CLI documentation and source on 2026-11-30 (`gemini-extension.json`, `httpUrl`, `contextFileName`, TOML commands under `commands/`). Not installed or run by us. |
+| Gemini CLI | An extension: the Nirvani server, the core rules as its context file (`GEMINI.md`), and 27 commands named like the Claude ones (`/nirvani:morning-brief` and so on) that each fetch the matching playbook. | `gemini extensions install https://github.com/Nirvani-Company/nirvani-claude-plugin`, then `/mcp auth nirvani` to sign in. | Format confirmed against the Gemini CLI documentation and source on 2026-11-30 (`gemini-extension.json`, `httpUrl`, `contextFileName`, TOML commands under `commands/`). Not installed or run by us. |
 | Codex | The Nirvani server entry for `~/.codex/config.toml`, and an `AGENTS.md` with the core rules to add to your own project. | [codex/README.md](codex/README.md) | Config keys and commands confirmed against the Codex source on 2026-11-30. Where Codex reads `AGENTS.md` from was not checked again. Not run by us. |
 | Cursor | The server entry for `.cursor/mcp.json`, and a rule file for `.cursor/rules`. | [clients/README.md](clients/README.md#cursor) | Unverified: built from a search summary of Cursor's documentation, which could not be reached. Not run by us. |
 | VS Code (GitHub Copilot) | The server entry for `.vscode/mcp.json`, and the core rules for your instructions file. | [clients/README.md](clients/README.md#vs-code-github-copilot) | Server entry confirmed against the VS Code documentation source on 2026-11-30. The instructions file location is unverified. Not run by us. |
@@ -168,7 +169,7 @@ Before any change, Claude states exactly what will change and asks you to confir
 
 ## Make it yours
 
-A new workspace comes with generic settings. This is the order to make it your own. Ask in plain words, such as "walk me through customizing my workspace", and Claude takes one step at a time: it reads what is there first, proposes the change, and stops for your yes before any write. One change per yes. There is no slash command for this, because the connector has no playbook behind it; the `nirvani-workspace` skill carries the same walk-through.
+A new workspace comes with generic settings. Run `/nirvani:customize` to make it your own, or `/nirvani:customize tags` for one area. Outside Claude Code, say "Use Nirvani to help me make my workspace mine." and the connector's `customize` playbook runs the same walk. Claude takes one area at a time: it reads what is there first, shows a short summary, asks what you want to add, rename or remove, shows the exact plan, and runs each change only on your yes to that item. One change per yes. The `nirvani-workspace` skill carries the same order.
 
 Most of these writes are for a workspace admin only. `nirvani_whoami` shows your role. The Type column under [Tools](#tools) marks each one.
 
@@ -183,16 +184,19 @@ Most of these writes are for a workspace admin only. `nirvani_whoami` shows your
 | 7. Appointment reminders | `nirvani_calendar_notifications_list` for one calendar | `nirvani_calendar_notification_create`, `nirvani_calendar_notification_update` and `nirvani_calendar_notification_delete`, all admin only. These message real customers: Claude shows the exact wording, the channel, who receives it and when it goes out, and gets the admin's yes first. |
 | 8. Email templates | `nirvani_email_templates_list` | `nirvani_email_template_create` saves a new template and sends nothing. Changing one with `nirvani_email_template_update` and deleting one with `nirvani_email_template_delete` are admin only. |
 | 9. Invoice templates | `nirvani_invoice_templates_list`, `nirvani_invoice_template_get`, and `nirvani_invoice_settings_get` for the terms and number prefixes already set | `nirvani_invoice_template_create` and `nirvani_invoice_template_update`. No invoice is made or sent, and no tool deletes a template. |
-| 10. Product collections | `nirvani_product_collections_list`, `nirvani_product_collection_get`, and `nirvani_store_settings_get` for the store's settings | `nirvani_product_collection_create` and `nirvani_product_collection_update`. Deleting one with `nirvani_product_collection_delete` is admin only and deletes no product. |
+| 10. Products, prices and collections | `nirvani_products_list`, `nirvani_product_get` for one product's prices, `nirvani_product_collections_list`, `nirvani_product_collection_get`, and `nirvani_store_settings_get` for the store's settings | `nirvani_product_create`, `nirvani_price_create` and `nirvani_product_update`. Changing a price with `nirvani_price_update`, and deleting with `nirvani_price_delete` or `nirvani_product_delete`, are admin only. Collections: `nirvani_product_collection_create` and `nirvani_product_collection_update`. Deleting one with `nirvani_product_collection_delete` is admin only and deletes no product. |
+| 11. Trigger links | `nirvani_trigger_links_list` | `nirvani_trigger_link_create` adds a link. Changing one with `nirvani_trigger_link_update` and deleting one with `nirvani_trigger_link_delete` are admin only. A deleted link stops leading anywhere in messages already sent. |
 
 What to know before you start:
 
-- **Reminders reach customers.** A calendar notification that is switched on goes out automatically for every appointment on that calendar. The create tool has to be told whether it starts switched on or off. Save it switched off when you want to check it first.
+- **Reminders reach customers.** A calendar notification that is switched on goes out automatically for every appointment on that calendar. The create tool has to be told whether it starts switched on or off. The command saves a new one switched off unless the admin says, in so many words, to start it straight away.
 - **Email templates on some connections.** On some workspace connections a change to an email template can only replace the whole body, and the stored body cannot be read first or read back. The tool says which applies, and names anything it did not change. A template made in the design editor keeps its design and is changed in the workspace.
 - **Field folders exist for businesses and custom objects only.** Folders of contact and deal fields are arranged in the workspace's settings.
 - **A contact or deal field's choices cannot be changed by any tool.** `nirvani_custom_field_update` renames a field or changes its placeholder, and nothing else. Agree every choice before the field is created.
 - **Read-only settings.** The invoice settings and the store settings can be read here and are changed in the workspace's own settings.
-- **Nothing here charges a card, takes a payment or sends an invoice.** Templates and collections are setup only.
+- **Nothing here sends a message, charges a card, takes a payment or sends an invoice.** Templates, products, prices and collections are setup only. The command refunds nothing, cancels no subscription and touches no user or password.
+- **Deletes are permanent.** Each one is named, with what goes with it, and runs on its own yes. No tool deletes an invoice template or removes a kind of link.
+- **Not an admin?** You get every read and summary, the few changes open to any member with write access, and a plain note of what an admin has to do for the rest.
 
 ## Tools
 
@@ -210,7 +214,7 @@ The tables below group the tools by area. The **Type** column says what each too
 | Tool | Type | What it does |
 | --- | --- | --- |
 | `nirvani_whoami` | Read | Show which Nirvani workspace and user this connection acts as, and what it is allowed to do. |
-| `nirvani_playbook` | Read | Get the ready-made, step-by-step playbook for a common job, such as a morning brief, inbox triage, a new lead, quote to cash or an owner report. Without a name it lists the 26 playbooks. Reading one changes nothing. |
+| `nirvani_playbook` | Read | Get the ready-made, step-by-step playbook for a common job, such as a morning brief, inbox triage, a new lead, quote to cash or an owner report. Without a name it lists the 27 playbooks. Reading one changes nothing. |
 | `nirvani_contacts_search` | Read | Find contacts by name, email, phone, or company. |
 | `nirvani_contact_get` | Read | Read one contact's full profile by contact id. |
 | `nirvani_contact_find_duplicate` | Read | Check whether a contact with this email or phone already exists, before creating one. |
@@ -589,10 +593,10 @@ Writes that are not safe to repeat are attempted once and never retried automati
 
 ### Playbooks: the workflows in any client
 
-The connector itself serves the 26 workflows behind the commands above, in two ways, so they do not depend on this plugin:
+The connector itself serves the 27 workflows behind the commands above, in two ways, so they do not depend on this plugin:
 
 - As MCP prompts, for clients that show prompts.
-- Through the read tool `nirvani_playbook`, for clients that do not. With no name it lists the 26 with what each one needs. With a name, such as morning brief or quote to cash, and what you gave as input, it returns the steps: which tools to run, in what order, and where to stop for your yes. Reading a playbook changes nothing.
+- Through the read tool `nirvani_playbook`, for clients that do not. With no name it lists the 27 with what each one needs. With a name, such as morning brief or quote to cash, and what you gave as input, it returns the steps: which tools to run, in what order, and where to stop for your yes. Reading a playbook changes nothing.
 
 In Claude Code the slash commands and the playbooks carry the same steps. The commands add references to the skills.
 

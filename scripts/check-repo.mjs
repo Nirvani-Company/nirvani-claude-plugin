@@ -375,6 +375,18 @@ check("Commands keep their hard limits", () => {
     "commands/win-back.md": ["The list is capped at 20 and the checks at 40", "Never batch-send", "enrolls nobody in a workflow or a campaign"],
     "commands/new-client.md": ["A yes to one group is not a yes to the next", "Book only a slot that"],
     "commands/review-replies.md": ["Never say a reply was posted", "They cannot be posted from here", "Never batch-send", "in exchange for changing or removing a review"],
+    "commands/customize.md": [
+      "One change per yes",
+      "Every delete here is permanent",
+      "with active false, so the new reminder is saved switched off",
+      "show the exact wording, the channel, who receives it and when it goes out",
+      "the tool's answer says which applies",
+      "Field folders exist here for businesses and custom objects only",
+      "cannot be changed after creation",
+      "No tool here removes an invoice template or a kind of link between records",
+      "never sends a message, charges a card, takes a payment, refunds, cancels a subscription or touches a user or a password",
+      "One area that cannot be read never stops the walk",
+    ],
   };
   for (const [path, sentences] of Object.entries(mustSay)) {
     if (!commandFiles.includes(path)) continue;
@@ -397,13 +409,24 @@ check("Commands keep their hard limits", () => {
     assert(extra.length === 0, `${reviews} names ${extra.join(", ")}; it may only send a private message and mark a conversation read`);
   }
 
+  // The customize command sets the workspace up. It names no tool that messages a customer, moves money or changes a team member.
+  const customize = "commands/customize.md";
+  if (commandFiles.includes(customize)) {
+    const { body } = component(customize);
+    const writes = [...new Set([...body.matchAll(TOOL_NAME)].map((m) => m[0]))].filter((name) => types.get(name)?.startsWith("Write"));
+    const setup = /^nirvani_(tag|custom_field|custom_field_folder|custom_value|pipeline|calendar|calendar_group|calendar_resource|calendar_notification|email_template|invoice_template|product|price|product_collection|trigger_link)_(create|update|delete)$/;
+    const extra = writes.filter((name) => !setup.test(name));
+    assert(extra.length === 0, `${customize} names ${extra.join(", ")}; it may only create, change and delete the workspace's own setup`);
+    for (const line of body.split("\n")) assert(!/nirvani_[a-z_]+_delete/.test(line) || /\bpermanent\b/.test(line), `${customize} names a delete without calling it permanent: ${line.slice(0, 80)}`);
+  }
+
   // Commands that must stay read-only keep the words the read-only check keys on.
   for (const name of ["morning-brief", "week-review", "contact", "setup-check", "owner-report", "deal-desk", "end-of-day", "team-access-review", "month-close", "first-run"]) {
     const path = `commands/${name}.md`;
     if (!commandFiles.includes(path)) continue;
     assert(/\breads only\b/i.test(component(path).fields.description ?? ""), `${path} must be described as "Reads only", so the check that it names no write tool applies`);
   }
-  return "content never publishes and schedules only a blog post, billing commands never create and send in one step, review replies are never posted from here, nine commands stay read-only";
+  return "content never publishes and schedules only a blog post, billing commands never create and send in one step, review replies are never posted from here, customize changes only the setup of the workspace, ten commands stay read-only";
 });
 
 check("README counts of commands, skills and agents match the files", () => {

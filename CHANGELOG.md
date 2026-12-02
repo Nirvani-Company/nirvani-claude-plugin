@@ -4,6 +4,20 @@ All notable changes to the Nirvani plugin for Claude are recorded here. The form
 
 Each release section is headed `## [x.y.z] - YYYY-MM-DD`. The newest release comes first and must match the `version` in `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`; CI enforces it.
 
+## [1.9.0] - 2026-12-02
+
+### Added
+
+- The `customize` slash command, 27 in all, with its Gemini CLI command. It walks an owner through making the workspace theirs, one area at a time: tags, custom fields with folders and custom values, pipelines and stages, calendars with groups, rooms and equipment, appointment reminders, email templates, invoice templates, products with prices and collections, and trigger links. It reads each area first, shows a short summary, asks what to add, rename or remove, shows the exact plan, and runs each change only on a yes to that item. `/nirvani:customize tags` does one area.
+- The connector now serves the same walk as the `customize` playbook, so it works in any connected assistant: "Use Nirvani to help me make my workspace mine."
+- The repository check holds the command to its limits: it names only tools that create, change or delete the workspace's own setup, calls every delete permanent, and keeps its rules for reminders, email templates and field folders.
+
+### Changed
+
+- The "Make it yours" section in the README and in the `nirvani-workspace` skill now points at the command and the playbook, and covers products, prices and trigger links.
+- A new appointment reminder is saved switched off unless the admin says to start it straight away.
+- The core rules name 27 playbooks. Client copies regenerated with `scripts/sync-clients.mjs`.
+
 ## [1.8.0] - 2026-12-01
 
 ### Added
@@ -126,6 +140,7 @@ First public release.
 - Marketplace manifest, so Claude Code installs the plugin straight from this repository.
 - Listing icon, privacy policy link, security policy, support routes and release automation.
 
+[1.9.0]: https://github.com/Nirvani-Company/nirvani-claude-plugin/releases/tag/nirvani--v1.9.0
 [1.8.0]: https://github.com/Nirvani-Company/nirvani-claude-plugin/releases/tag/nirvani--v1.8.0
 [1.7.0]: https://github.com/Nirvani-Company/nirvani-claude-plugin/releases/tag/nirvani--v1.7.0
 [1.6.0]: https://github.com/Nirvani-Company/nirvani-claude-plugin/releases/tag/nirvani--v1.6.0
