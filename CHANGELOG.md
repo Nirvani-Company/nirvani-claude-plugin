@@ -4,6 +4,27 @@ All notable changes to the Nirvani plugin for Claude are recorded here. The form
 
 Each release section is headed `## [x.y.z] - YYYY-MM-DD`. The newest release comes first and must match the `version` in `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`; CI enforces it.
 
+## [1.10.0] - 2026-12-02
+
+### Added
+
+- Twenty-seven more tools, 259 in all: 111 read and 148 write. 109 of the write tools are destructive and 63 are for a workspace admin only. The README lists every one by area with its type.
+- Email campaign control. Any member with write access can create a draft, change it, copy it and archive it; none of that sends anything. Anyone can read one campaign, preview it as it is stored to go out, and run the workspace's own check for a missing subject, sender or unsubscribe link. A workspace admin can schedule a draft for one set time and one audience, pause it, cancel it, send one real test email to a user of the workspace's own team, bring a campaign back out of the archive, and delete a draft or an archived one. There is no send now, and no tool resumes a paused campaign.
+- Scheduling a campaign needs three confirmations. Called without them the tool schedules nothing and shows the campaign's name, the number of recipients and a short code for its content. It runs only when the call repeats all three, so a draft that changed after the admin looked at it is caught.
+- Switching a workflow on or off, for a workspace admin only (`nirvani_workflow_status_update`). Switching one on needs the workflow's name and the number of its email and text message steps repeated back, and the number of any steps the tool cannot read. Switching one off needs the name only. No tool creates, edits or deletes a workflow.
+- Workflow reads for any member: one workflow's steps with the wording its email and text message steps send (`nirvani_workflow_get`), its run history (`nirvani_workflow_logs_list`) and its counts (`nirvani_workflow_stats`).
+- Stock: `nirvani_inventory_list` shows what the store counts, and `nirvani_inventory_update` sets a count or whether a price keeps selling at zero.
+- Late fees, for a workspace admin only. They are set on invoice templates: `nirvani_invoice_template_late_fees_update` sets the late fee that new invoices from a template start with. `nirvani_invoice_template_payment_methods_update` sets whether a template's invoices offer bank debit only. Neither charges anyone.
+- Estimate templates: list, read, create, change and, for a workspace admin, delete. An invoice template can now be deleted too, by a workspace admin.
+- A core rule for email campaigns and the workflow switch, 16 in all, and a README section, "Email campaigns and the workflow switch", that says who can do what and which confirmations each call needs.
+
+### Changed
+
+- The README's "Owner controls" section, the core rules and the `nirvani-workspace` skill name all 63 admin only tools. The README gives the new size of each toolset.
+- The `nirvani-marketing` skill covers email campaigns from draft to schedule, in place of the note that campaigns were read only. The `nirvani-billing` skill covers stock, late fees, bank debit only and estimate templates. The `nirvani-automations` skill points to the workflow switch.
+- The lists of what can be removed, and of the writes that are sent once, include the new records. The docs no longer say that no tool deletes an invoice template. The `customize` command still deletes none, as its playbook does.
+- Client copies of the core rules regenerated with `scripts/sync-clients.mjs`.
+
 ## [1.9.0] - 2026-12-02
 
 ### Added
@@ -140,6 +161,7 @@ First public release.
 - Marketplace manifest, so Claude Code installs the plugin straight from this repository.
 - Listing icon, privacy policy link, security policy, support routes and release automation.
 
+[1.10.0]: https://github.com/Nirvani-Company/nirvani-claude-plugin/releases/tag/nirvani--v1.10.0
 [1.9.0]: https://github.com/Nirvani-Company/nirvani-claude-plugin/releases/tag/nirvani--v1.9.0
 [1.8.0]: https://github.com/Nirvani-Company/nirvani-claude-plugin/releases/tag/nirvani--v1.8.0
 [1.7.0]: https://github.com/Nirvani-Company/nirvani-claude-plugin/releases/tag/nirvani--v1.7.0
