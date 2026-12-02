@@ -1,6 +1,6 @@
 ---
 name: nirvani-marketing
-description: Use when the user drafts or reviews marketing content in their Nirvani workspace. Covers social posts and connected social accounts, blog posts and blog sites, the media library, trigger links, funnels and websites, surveys and forms with their submissions, email campaigns, and the social and campaign statistics. Posts are saved as drafts unless the user asks to publish or schedule in so many words. Load nirvani-workspace first for the shared safety rules.
+description: Use when the user drafts or reviews marketing content in their Nirvani workspace. Covers social posts and connected social accounts, blog posts and blog sites, the media library, trigger links, funnels and websites, surveys and forms with their submissions, email campaigns from draft to check, schedule, pause, cancel and test send, and the social and campaign statistics. Posts are saved as drafts unless the user asks to publish or schedule in so many words. Load nirvani-workspace first for the shared safety rules.
 ---
 
 # Marketing in Nirvani: content and lead capture
@@ -18,7 +18,7 @@ The shared rules are in the nirvani-workspace skill. This skill adds what is spe
 | Funnels and websites | `nirvani_funnels_list`, `nirvani_funnel_pages_list` | none |
 | Forms | `nirvani_forms_list`, `nirvani_form_submissions_list` | none |
 | Surveys | `nirvani_surveys_list`, `nirvani_survey_submissions_list` | none |
-| Email campaigns | `nirvani_email_campaigns_list`, `nirvani_email_campaign_stats` | none |
+| Email campaigns | `nirvani_email_campaigns_list`, `nirvani_email_campaign_get`, `nirvani_email_campaign_preview`, `nirvani_email_campaign_check`, `nirvani_email_campaign_stats` | `nirvani_email_campaign_create`, `nirvani_email_campaign_update` (destructive), `nirvani_email_campaign_duplicate`, `nirvani_email_campaign_archive`, `nirvani_email_campaign_unarchive` (admin only), `nirvani_email_campaign_delete` (destructive, admin only), `nirvani_email_campaign_schedule` (destructive, admin only), `nirvani_email_campaign_pause` (destructive, admin only), `nirvani_email_campaign_cancel` (destructive, admin only), `nirvani_email_campaign_test_send` (destructive, admin only) |
 | Email templates | `nirvani_email_templates_list` | `nirvani_email_template_create`, `nirvani_email_template_update` (destructive, admin only), `nirvani_email_template_delete` (destructive, admin only); see nirvani-inbox |
 | Where leads come from | `nirvani_lead_source_report` | none |
 
@@ -30,6 +30,7 @@ The shared rules are in the nirvani-workspace skill. This skill adds what is spe
 4. Form id: `nirvani_forms_list`. Survey id: `nirvani_surveys_list`. Submissions carry the submitter's contact id.
 5. Media folder id: `nirvani_media_list` with type "folder".
 6. The workspace's own links and merge fields: `nirvani_custom_values_list`.
+7. Email campaign id: `nirvani_email_campaigns_list`. Tag ids for an audience: `nirvani_tags_list`. The address for a test send: `nirvani_users_list`.
 
 ## Drafts first
 
@@ -64,6 +65,37 @@ One post per confirmation. Never publish a set of posts on one yes.
 - **Taking a scheduled blog post back.** `nirvani_blog_post_unschedule` returns a scheduled post to a draft, so it does not go public at its time. Only a post that is scheduled and not public yet can be taken back; a published post is refused. Confirm the post first.
 - **A trigger link.** Changing or deleting one is for a workspace admin only. After `nirvani_trigger_link_update`, messages already sent lead to the new address. After `nirvani_trigger_link_delete`, messages already sent that carry it stop leading anywhere and automations that start on its click stop starting. Confirm the link and the new address, or the delete.
 
+## Email campaigns
+
+An email campaign is one email to many contacts. A draft is safe to work on. A scheduled campaign reaches real people at its time and cannot be recalled. There is no send now.
+
+**Drafts, for any member with write access.**
+
+- `nirvani_email_campaign_create` stores a draft with an HTML or plain text body. It takes no time and no audience, so it cannot schedule or send. Show the name, subject, preview text, sender and body labelled DRAFT and confirm before saving. The user writes or approves the wording.
+- `nirvani_email_campaign_update` changes a draft only, and what it held before is overwritten. Read it with `nirvani_email_campaign_get` and show each change first.
+- `nirvani_email_campaign_duplicate` copies a campaign into a new draft under a new name. The copy is not scheduled or sent.
+- `nirvani_email_campaign_archive` files a campaign away and keeps it. A campaign that is scheduled, sending or paused is refused: archiving does not stop a send.
+
+**Before a send, for anyone.** `nirvani_email_campaign_check` runs the workspace's own check: a missing subject or sender, a missing unsubscribe link, merge fields that cannot be read or filled. `nirvani_email_campaign_preview` shows the subject, the preview text and the rendered body as stored to go out, with merge fields still in place. Both only read.
+
+**Scheduling, for a workspace admin only.** `nirvani_email_campaign_schedule` is destructive.
+
+1. Check the role with `nirvani_whoami`. If the user is not an admin, stop and say an admin schedules it.
+2. Run `nirvani_email_campaign_check` and `nirvani_email_campaign_preview`. If the check finds something, stop and fix the draft first.
+3. Agree the audience and the time. The audience is one of: contacts by id (up to 25), tags by id, an engagement segment, or everyone in the workspace. The time is a full timestamp with an offset, to the minute, at least 15 minutes and at most 365 days ahead.
+4. Call the schedule tool without confirmations. It schedules nothing and returns three things: the campaign's stored name, the number of recipients it counted, and a short code for the content.
+5. Show the admin the campaign name, subject, sender, the audience, that number of recipients and the time in the workspace's timezone. Say that at that time real people receive it and it cannot be recalled.
+6. On a clear yes to that one campaign, call again with confirmCampaignName, confirmRecipients and confirmContent exactly as returned. Never fill one in from memory or work one out. If the draft changed in between, the call is refused and returns new values: show them and ask again.
+7. The call is made once. The answer says what the status reads back as. If Nirvani did not confirm it, read `nirvani_email_campaign_get` before anything else and do not schedule again.
+
+An audience that is empty or cannot be counted is refused, and so is an archived campaign. Writing only to people the business may email, and telling them how to opt out, stay the business's responsibility.
+
+**Stopping one, for a workspace admin only.** `nirvani_email_campaign_pause` stops a campaign that is scheduled or sending. `nirvani_email_campaign_cancel` ends one that is scheduled, sending or paused. Both are destructive, and emails already sent are not recalled. No tool resumes a paused campaign: to send the rest, copy it with `nirvani_email_campaign_duplicate` and schedule the copy, and say that people who already got it may get it again unless the audience is narrowed.
+
+**A test send, for a workspace admin only.** `nirvani_email_campaign_test_send` sends one real email that cannot be recalled. The address has to belong to a user of this workspace's own team, as `nirvani_users_list` shows it. Confirm the campaign and the address.
+
+**Unarchive and delete, for a workspace admin only.** `nirvani_email_campaign_unarchive` brings a campaign back in whatever status it had under the archive; when the answer says it came back scheduled, sending or paused, tell the admin it is live. `nirvani_email_campaign_delete` removes a draft or an archived campaign for good and refuses any other status. Name the exact campaign and confirm.
+
 ## Statistics
 
 - `nirvani_social_stats` shows how the connected social accounts did over whole days ending yesterday (default 7, at most 90): posts, reach, engagement and followers. The figures are the workspace's own, per account where it gives them.
@@ -77,7 +109,7 @@ One post per confirmation. Never publish a set of posts on one yes.
 - **Media.** `nirvani_media_upload` takes a public https link, or the file's own bytes up to 2.5 MB. A linked file stays where it is, so it breaks if the link dies. No tool removes a media file.
 - **Trigger links** can start an automation when clicked. A name already in use is refused. Confirm the name and the address first. Changing or deleting one later is for a workspace admin only.
 - **Submissions are personal data.** Show form and survey answers to the person asking and keep them nowhere else. Survey submissions cover a recent window by default; pass a start date to go further back.
-- **Email campaigns are read only here.** `nirvani_email_campaigns_list` lists bulk email sends and their status, and `nirvani_email_campaign_stats` shows how one did. No tool here sends a campaign, and `nirvani_message_send` is for one conversation at a time, not for marketing to many contacts.
+- **One campaign per yes.** Never schedule, pause, cancel, test or delete more than one campaign on one confirmation. `nirvani_message_send` is for one conversation at a time, not for marketing to many contacts.
 - **Facts.** Never invent prices, results, quotes or dates for a post. Use what the user gave and the workspace's own links.
 - **Areas.** Marketing and forms need the workspace to allow them on its connection. When a tool says the area is not granted, say so, show the draft in the chat, and carry on.
 
