@@ -1,7 +1,7 @@
 {
   "name": "nirvani",
   "displayName": "Nirvani",
-  "version": "1.10.0",
+  "version": "1.11.0",
   "description": "Run your whole customer operation in Nirvani from Claude: one-line commands for the morning brief, inbox, pipeline, cash, booking and invoices, with skills and agents that only read for contacts, deals, appointments, messages, billing, content, reports and automations.",
   "author": {
     "name": "Nirvani Company",
@@ -10,7 +10,7 @@
   },
   "homepage": "https://mcp.nirvani.ai/docs",
   "repository": "https://github.com/Nirvani-Company/nirvani-claude-plugin",
-  "license": "MIT",
+  "license": "LicenseRef-Nirvani-Plugin-License",
   "privacyPolicyUrl": "https://mcp.nirvani.ai/privacy",
   "icon": ".claude-plugin/icon.png",
   "keywords": ["crm", "contacts", "leads", "pipeline", "deals", "appointments", "inbox", "sms", "email", "invoices", "reports", "automations", "commands", "nirvani"]

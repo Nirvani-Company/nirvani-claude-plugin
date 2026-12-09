@@ -4,6 +4,13 @@ All notable changes to the Nirvani plugin for Claude are recorded here. The form
 
 Each release section is headed `## [x.y.z] - YYYY-MM-DD`. The newest release comes first and must match the `version` in `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`; CI enforces it.
 
+## [1.11.0] - 2026-12-09
+
+### Changed
+
+- The plugin is now under the [Nirvani Plugin License](https://github.com/Nirvani-Company/nirvani-claude-plugin/blob/main/LICENSE) in place of the MIT License. You may install and run it, unchanged, to use Nirvani with an account you are allowed to use. Beyond that, you may not copy, change, redistribute or resell it. Versions up to and including 1.10.0 stay under the MIT License. Installing the plugin and using it with your Nirvani account work as before.
+- The `license` field in the plugin and marketplace manifests names the new license, and the README badge and License section match.
+
 ## [1.10.0] - 2026-12-02
 
 ### Added
@@ -161,6 +168,7 @@ First public release.
 - Marketplace manifest, so Claude Code installs the plugin straight from this repository.
 - Listing icon, privacy policy link, security policy, support routes and release automation.
 
+[1.11.0]: https://github.com/Nirvani-Company/nirvani-claude-plugin/releases/tag/nirvani--v1.11.0
 [1.10.0]: https://github.com/Nirvani-Company/nirvani-claude-plugin/releases/tag/nirvani--v1.10.0
 [1.9.0]: https://github.com/Nirvani-Company/nirvani-claude-plugin/releases/tag/nirvani--v1.9.0
 [1.8.0]: https://github.com/Nirvani-Company/nirvani-claude-plugin/releases/tag/nirvani--v1.8.0

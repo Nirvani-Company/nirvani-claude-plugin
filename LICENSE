@@ -1,21 +1,98 @@
-MIT License
+Nirvani Plugin License
 
-Copyright (c) 2026 Nirvani Company
+Copyright (c) 2026 Nirvani Company. All rights reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+1. Ownership
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+The files in this repository, including the manifests, skills and
+documentation and any commands, agents, rules and scripts (together, the
+"Plugin"), belong to Nirvani Company and are protected by copyright and other
+laws. The Plugin is published in a public repository only so that supported AI
+clients can install it. Publishing it gives you no rights beyond the ones in
+sections 2 and 4.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+In this license, a "supported AI client" is any AI client that the Plugin's
+documentation names or that can load the Plugin as published, and "Nirvani
+services" are the products and services run by Nirvani Company, including the
+connector at mcp.nirvani.ai.
+
+Details about the Nirvani connector that Nirvani Company submits to a public
+registry are public under that registry's terms. This license does not limit
+them.
+
+2. What you may do
+
+You may download, install and run unmodified copies of the Plugin in a
+supported AI client, only to connect to and use Nirvani services with an
+account you are authorized to use. This includes the copies your AI client
+makes by itself to install, cache, update and run the Plugin.
+
+Where the Plugin's own instructions tell you to copy a configuration entry or
+a rules file into your own project or settings, or to add it to a file you
+already have, so that your AI client can read it, you may do that for the same
+purpose. You may keep that copy with your project and share it with the people
+who work on that project with you. That copy stays under this license.
+
+An operator of a plugin directory, marketplace or registry may index, list,
+cache, display and deliver unmodified copies of the Plugin to its users for
+that same purpose, and may show the Plugin's name, description and icon in its
+listing.
+
+If the site that hosts this repository gives its users the right to view the
+repository and to fork it on that site under the site's own terms, this
+license does not take that away. It adds nothing to it: a fork stays under
+this license and may be used only as this section allows.
+
+3. What you may not do
+
+Unless Nirvani Company agrees in writing first, you may not:
+
+(a) copy, publish, distribute, sublicense, sell, rent or lend the Plugin or
+    any part of it, except as section 2 allows;
+(b) change, adapt or translate the Plugin, or make anything derived from it,
+    except as sections 2 and 4 allow;
+(c) use the Plugin or any part of it to build, improve, document or market a
+    product or service that is not a Nirvani service, or to connect to a
+    service that is not a Nirvani service;
+(d) use the Plugin as material to train or tune a machine learning model,
+    except for the processing your AI client does to run the Plugin for you;
+(e) remove or change any copyright, trademark or license notice.
+
+4. Feedback and proposed changes
+
+Bug reports, suggestions and proposed changes are welcome. You may change a
+copy of the Plugin only to prepare a proposed change and send it to Nirvani
+Company. Nirvani Company may use anything you send freely, in any way and
+under any terms, and owes you nothing for it.
+
+5. Trademarks
+
+Nirvani and the Nirvani logo are trademarks of Nirvani Company. This license
+gives you no right to use them, except to say truthfully that the Plugin
+connects to Nirvani and to show a listing as section 2 allows.
+
+6. Ending
+
+Your rights under this license end at once if you break any of its terms. They
+also end when you no longer have a Nirvani account you are authorized to use.
+When they end, you must stop using the Plugin and delete every copy you hold.
+
+7. Earlier versions
+
+Versions of this Plugin up to and including 1.10.0 were released under the
+MIT License. Copies of those versions stay under the MIT License. This license
+applies to version 1.11.0 and to every later version.
+
+8. No warranty
+
+THE PLUGIN IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
+PURPOSE AND NONINFRINGEMENT. TO THE EXTENT THE LAW ALLOWS, NIRVANI COMPANY IS
+NOT LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM THE PLUGIN OR
+ITS USE.
+
+9. Nirvani services
+
+Your use of Nirvani services is governed by your agreement with Nirvani
+Company, not by this license. Questions and permission requests:
+support@nirvani.ai.
