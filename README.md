@@ -11,7 +11,7 @@ This repository is the official Claude plugin for Nirvani. It connects Claude to
 Not on Claude? The same repository carries packages for Gemini CLI, Codex, Cursor and VS Code, and the connector serves the same 27 workflows to any MCP client. See [Use with other AI clients](#use-with-other-ai-clients).
 
 [![CI](https://github.com/Nirvani-Company/nirvani-claude-plugin/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Nirvani-Company/nirvani-claude-plugin/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-informational.svg)](LICENSE)
+[![License: proprietary](https://img.shields.io/badge/license-proprietary-informational.svg)](LICENSE)
 
 ## Run your day in one line
 
@@ -702,4 +702,4 @@ Releases follow [Semantic Versioning](https://semver.org). Each release is tagge
 
 ## License
 
-[MIT](LICENSE). Copyright 2026 Nirvani Company. Nirvani and the Nirvani logo are trademarks of Nirvani Company; the license does not grant rights to them.
+[Nirvani Plugin License](LICENSE). Copyright 2026 Nirvani Company. All rights reserved. You may install and run the plugin, unchanged, to use Nirvani with an account you are allowed to use. Beyond that, you may not copy, change, redistribute or resell it. Versions up to 1.10.0 were released under the MIT License and stay under it. Nirvani and the Nirvani logo are trademarks of Nirvani Company; the license does not grant rights to them.
