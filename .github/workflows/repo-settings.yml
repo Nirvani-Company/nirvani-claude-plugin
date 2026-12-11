@@ -28,6 +28,7 @@ concurrency:
 
 jobs:
   settings:
+    environment: ${{ (startsWith(github.event_name, 'pull_request') || github.event_name == 'merge_group') && 'preview' || 'production' }}
     name: ${{ github.event_name == 'pull_request' && 'Plan' || 'Apply' }} repository settings
     # Outside forks get no secrets, so they skip rather than fail.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
