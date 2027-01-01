@@ -1,7 +1,8 @@
 name: Release
 
 # Publishes a release when main carries a plugin version that has no tag yet. Idempotent: a version that
-# is already tagged is reported and skipped, so re-runs and unrelated pushes change nothing.
+# is already tagged is reported and skipped, so re-runs and unrelated pushes change nothing. Every run also
+# makes sure the release carries the packaged plugin file, built from the tag, and adds it when it is missing.
 
 on:
   push:
@@ -89,3 +90,22 @@ jobs:
             --title "Nirvani for Claude ${{ steps.version.outputs.version }}" \
             --notes-file "$RUNNER_TEMP/notes.md"
           echo "Released ${{ steps.version.outputs.tag }}." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Attach the plugin file
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          name="$(node -p "require('./.claude-plugin/plugin.json').name")"
+          file="${name}.plugin"
+          if gh release view "$TAG" --json assets --jq '.assets[].name' | grep -qxF "$file"; then
+            echo "${file} is already attached to ${TAG}; nothing to do." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git fetch --force origin "refs/tags/${TAG}:refs/tags/${TAG}"
+          git archive --format=zip --output "$RUNNER_TEMP/${file}" "$TAG"
+          unzip -tq "$RUNNER_TEMP/${file}"
+          unzip -p "$RUNNER_TEMP/${file}" .claude-plugin/plugin.json > /dev/null
+          gh release upload "$TAG" "$RUNNER_TEMP/${file}"
+          echo "Attached ${file} to ${TAG}." >> "$GITHUB_STEP_SUMMARY"
